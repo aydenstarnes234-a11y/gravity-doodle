@@ -35,6 +35,7 @@
   .seg:hover, .seg:focus-visible { filter:brightness(1.08); box-shadow:0 0 0 2px var(--card), 0 0 0 3px var(--ink); }
   .s-school { background:var(--s-school); color:#fff; } .s-work { background:var(--s-work); color:#191919; }
   .s-workout { background:var(--s-workout); color:#191919; } .s-other { background:var(--s-other); color:#191919; }
+  .s-commute { background:var(--s-commute); color:var(--ink); }
   .axis { position:relative; height:18px; font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .axis span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
 
@@ -53,7 +54,7 @@
 
   .tl td { padding:6px 4px; } .tl .k { width:10px; padding-right:0; } .tl .k i { display:block; width:4px; height:18px; border-radius:2px; background:var(--line); }
   .tl .k-school i { background:var(--s-school); } .tl .k-work i { background:var(--s-work); } .tl .k-workout i { background:var(--s-workout); }
-  .tl .k-commitment i, .tl .k-other i { background:var(--s-other); }
+  .tl .k-commitment i, .tl .k-other i { background:var(--s-other); } .tl .k-commute i { background:var(--s-commute); }
 
   #tip { position:fixed; z-index:20; pointer-events:none; background:var(--card); color:var(--ink); border:1px solid var(--line);
          border-radius:8px; padding:6px 10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.15); display:none; max-width:240px; }

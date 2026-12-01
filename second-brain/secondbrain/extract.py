@@ -28,11 +28,13 @@ _PERIOD = {"type": "string", "enum": PERIODS}
 
 ADD_SCHEMAS = {
     "schedule": _obj({"label": _S, "kind": {"type": "string", "enum": SCHEDULE_KINDS},
-                      "days": _arr({"type": "string", "enum": DAYS}), "start": _S, "end": _S, "location": _S},
-                     optional=("end", "location")),
+                      "days": _arr({"type": "string", "enum": DAYS}), "start": _S, "end": _S, "location": _S,
+                      "commute_minutes": _I, "start_date": _S, "end_date": _S},
+                     optional=("end", "location", "commute_minutes", "start_date", "end_date")),
     "sleep": _obj({"wake": _S, "bed": _S}),
-    "gym": _obj({"name": _S, "location": _S, "session_minutes": _I, "travel_minutes": _I},
-                optional=("location", "session_minutes", "travel_minutes")),
+    "gym": _obj({"name": _S, "location": _S, "session_minutes": _I, "travel_minutes": _I,
+                 "alternate_gym": _S, "soccer_minutes": _I},
+                optional=("location", "session_minutes", "travel_minutes", "alternate_gym", "soccer_minutes")),
     "income": _obj({"amount": _N, "period": _PERIOD, "source": _S}, optional=("source",)),
     "expense": _obj({"name": _S, "amount": _N, "period": _PERIOD, "category": _S}),
     "savings_goal": _obj({"amount": _N, "period": _PERIOD}),
@@ -42,6 +44,7 @@ ADD_SCHEMAS = {
                   "workouts_per_week": _I}, optional=("target", "workouts_per_week")),
     "log": _obj({"type": {"type": "string", "enum": LOG_TYPES}, "date": _S, "description": _S,
                  "amount": _N, "category": _S}, optional=("amount", "category")),
+    "no_school": _obj({"label": _S, "start_date": _S, "end_date": _S}, optional=("end_date",)),
     "note": _obj({"text": _S}),
 }
 
@@ -65,6 +68,9 @@ Return JSON with:
 Category rules:
 - schedule: recurring blocks. kind = school | work | commitment | free | other. Times are 24h "HH:MM". Days are mon..sun codes.
   "free on weekends after noon" -> kind "free", days sat,sun, start "12:00", no end. Use one fact per distinct time range.
+  commute_minutes = one-way drive to that block. start_date/end_date (YYYY-MM-DD) only when the block runs for a set period (e.g. a school year).
+- no_school: a date or range with no school (holiday, break, "no school Friday"); dates YYYY-MM-DD.
+- gym: alternate_gym = a second gym they rotate with; soccer_minutes = soccer time played before the gym.
 - sleep, gym, cooking, savings_goal hold one value each: when they change, remove the old id.
 - income/expense: amount per period (week | biweek | month | year). expense.category is short: housing, food, transport, bills, subscriptions, debt, other.
 - food: one fact per food item; sentiment like | dislike | allergy. "spicy food" is a valid item.

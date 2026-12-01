@@ -29,7 +29,7 @@ _DAY_GROUPS = {
     "daily": DAYS, "everyday": DAYS, "every day": DAYS, "all": DAYS,
 }
 
-BUSY_KINDS = {"school", "work", "commitment", "gym", "other"}
+BUSY_KINDS = {"school", "work", "commitment", "gym", "other", "commute"}
 
 
 class ScheduleError(ValueError):
@@ -125,19 +125,41 @@ class Block:
         return self.start < other.end and other.start < self.end
 
 
-def blocks_for_day(schedule_facts: list[dict], day: str, day_end: int = 24 * 60) -> list[Block]:
-    """Expand schedule facts ({id, data}) into the Blocks that occur on `day`."""
+def school_closed(on: date, no_school: list[dict]) -> dict | None:
+    """The no-school entry ({label, start_date, end_date}) covering `on`, if any."""
+    iso = on.isoformat()
+    return next((n for n in no_school if n["start_date"] <= iso <= (n.get("end_date") or n["start_date"])), None)
+
+
+def blocks_for_day(schedule_facts: list[dict], day: str, day_end: int = 24 * 60,
+                   on: date | None = None, no_school: list[dict] = ()) -> list[Block]:
+    """Expand schedule facts ({id, data}) into the Blocks that occur on `day`.
+
+    With a concrete date `on`: blocks outside their start_date/end_date are skipped, and
+    school blocks are skipped on no-school days. A block with commute_minutes gets a
+    'commute' block before and after it (the drive there and back).
+    """
     out = []
+    closed = school_closed(on, no_school) if on else None
     for f in schedule_facts:
         d = f["data"]
         if day not in d.get("days", []):
+            continue
+        if on and ((d.get("start_date") and on.isoformat() < d["start_date"]) or
+                   (d.get("end_date") and on.isoformat() > d["end_date"])):
+            continue
+        if closed and d.get("kind") == "school":
             continue
         start = parse_time(d["start"])
         end = parse_time(d["end"]) if d.get("end") else day_end
         if end <= start:  # runs past midnight: clip to end of day
             end = 24 * 60
-        out.append(Block(d.get("label") or d.get("kind", "block"), d.get("kind", "other"),
-                         start, end, f.get("id")))
+        label = d.get("label") or d.get("kind", "block")
+        out.append(Block(label, d.get("kind", "other"), start, end, f.get("id")))
+        c = d.get("commute_minutes") or 0
+        if c:
+            out.append(Block(f"Drive to {label.lower()}", "commute", max(start - c, 0), start, f.get("id")))
+            out.append(Block("Drive home", "commute", end, min(end + c, 24 * 60), f.get("id")))
     return sorted(out, key=lambda b: (b.start, b.end))
 
 

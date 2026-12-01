@@ -44,27 +44,39 @@ def _neighbors(blocks: list[Block], start: int, end: int) -> tuple[Block | None,
     return before, after
 
 
-# ---------------------------------------------------------------- workouts
-def workout_slot(p: Profile, day: str) -> tuple[int, int, int] | None:
-    """Best (start, end, slack) for a workout on `day` incl. travel, or None if it doesn't fit.
+def _blocks(p: Profile, d: date) -> list[Block]:
+    """The day's blocks, honoring school-year dates, no-school days and drive time."""
+    return blocks_for_day(p.schedule, DAYS[d.weekday()], parse_time(p.bed), on=d, no_school=p.no_school)
 
+
+# ---------------------------------------------------------------- workouts
+def workout_slot(p: Profile, d: date) -> tuple[int, int, int] | None:
+    """Best (start, end, slack) for a workout on date `d` incl. travel, or None if it doesn't fit.
+
+    If soccer time is set, it tries soccer + gym first, then the gym alone.
     `slack` is how many minutes of the chosen gap are left over - a day where the
     workout would eat the whole gap (and push dinner out) is a worse choice.
     """
     wake, bed = _day_bounds(p)
-    blocks = blocks_for_day(p.schedule, day, bed)
-    need = p.session_minutes + 2 * p.travel_minutes
+    blocks = _blocks(p, d)
+    gym_only = p.session_minutes + 2 * p.travel_minutes
     has_obligations = any(b.kind in ("school", "work") for b in blocks)
     preferred = 15 * 60 if has_obligations else 13 * 60
     latest_end = bed - 60  # don't train right before bed
-    gaps = free_gaps(blocks, wake + 60, latest_end, min_minutes=need)
-    best = None
-    for s, e in gaps:
-        start = max(s, preferred) if max(s, preferred) + need <= e else s
-        score = (0 if start >= preferred else 1, abs(start - preferred))
-        if best is None or score < best[0]:
-            best = (score, (start, start + need, (e - s) - need))
-    return best[1] if best else None
+    for need in ([p.soccer_minutes + gym_only] if p.soccer_minutes else []) + [gym_only]:
+        best = None
+        for s, e in free_gaps(blocks, wake + 60, latest_end, min_minutes=need):
+            if 11 * 60 <= s < 14 * 60:   # gap opens around midday: leave 30 min for lunch first
+                s += 30
+            if e - s < need:
+                continue
+            start = min(max(s, preferred), e - need)
+            score = (0 if start >= preferred else 1, abs(start - preferred))
+            if best is None or score < best[0]:
+                best = (score, (start, start + need, (e - s) - need))
+        if best:
+            return best[1]
+    return None
 
 
 def plan_week_workouts(p: Profile, today: date) -> dict:
@@ -86,7 +98,7 @@ def plan_week_workouts(p: Profile, today: date) -> dict:
     for d in days:
         if d < today or d.isoformat() in done_dates or d.isoformat() in skipped_dates:
             continue
-        slot = workout_slot(p, DAYS[d.weekday()])
+        slot = workout_slot(p, d)
         if slot:
             candidates.append((d, slot))
 
@@ -125,7 +137,7 @@ def plan_day(p: Profile, d: date, week_plan: dict | None = None) -> dict:
     week_plan = week_plan or plan_week_workouts(p, d)
     wake, bed = _day_bounds(p)
     day = DAYS[d.weekday()]
-    blocks = blocks_for_day(p.schedule, day, bed)
+    blocks = _blocks(p, d)
     items: list[Item] = [Item(b.start, b.end, b.kind, b.label) for b in blocks if b.busy]
     taken: list[tuple[int, int]] = []
 
@@ -159,12 +171,26 @@ def plan_day(p: Profile, d: date, week_plan: dict | None = None) -> dict:
         reason = (f"{' and '.join(ctx).capitalize() or 'Your longest open stretch'}; "
                   f"{week_plan['note'][0].lower() + week_plan['note'][1:]}")
         t = p.travel_minutes
+        alt = (p.gym or {}).get("alternate_gym")
+        if alt and sorted(week_plan["planned"]).index(d.isoformat()) % 2 == 1:
+            gym = alt  # alternate sessions: main gym for strength, the other for a lower-impact/sauna day
+            reason = f"Alternating with {(p.gym or {}).get('name')}: lower-impact session and sauna for recovery. " + reason
+        elif alt:
+            reason = f"Strength day at {gym} (next session is at {alt}). " + reason
+        if p.soccer_minutes and e - s >= p.soccer_minutes + p.session_minutes + 2 * t:
+            place(s, s + p.soccer_minutes, kind="workout", label="Soccer",
+                  reason="Cardio you enjoy, first while you're fresh - then straight to the gym.")
+            s += p.soccer_minutes
         workout = place(s, e, kind="workout", label=f"Workout at {gym} (train {fmt_12h(s + t)}-{fmt_12h(e - t)})",
                         reason=reason)
 
     # Lunch
     covering = _covering(blocks, 12 * 60)
-    if covering and covering.kind in ("school", "work"):
+    after = free_gaps(blocks, covering.end, 14 * 60 + 30, 30, taken) if covering and covering.end <= 13 * 60 + 30 else []
+    if after:  # early dismissal: eat once you're out instead of packing it
+        place(after[0][0], after[0][0] + 30, kind="meal", slot="lunch", label="Lunch",
+              reason=f"{covering.label} is out at {fmt_12h(covering.end)} - eat as soon as you're home, not from a drive-through.")
+    elif covering and covering.kind in ("school", "work"):
         place(12 * 60, 12 * 60 + 30, kind="meal", slot="lunch", label="Lunch (packed)",
               reason=f"You're at {covering.label.lower()} then - pack it the night before so you don't buy food.")
     else:
@@ -203,13 +229,17 @@ def plan_day(p: Profile, d: date, week_plan: dict | None = None) -> dict:
     w_start = bed - 45
     busy_late = max((b.end for b in blocks if b.busy and b.start < bed and b.end > w_start), default=None)
     if busy_late:
-        w_start = min(busy_late + 10, bed - 15)
+        w_start = min(busy_late, bed - 15)
     tomorrow = d + timedelta(days=1)
-    t_blocks = blocks_for_day(p.schedule, DAYS[tomorrow.weekday()], bed)
-    t_first = min((b for b in t_blocks if b.busy), key=lambda b: b.start, default=None)
-    reason = "Screens off, prep tomorrow"
-    reason += f" ({t_first.label.lower()} at {fmt_12h(t_first.start)})" if t_first else ""
-    reason += f" - protects sleep so you're up at {fmt_12h(wake)} with energy."
+    t_first = min((b for b in _blocks(p, tomorrow) if b.busy), key=lambda b: b.start, default=None)
+    sleep_h = ((wake - bed) % (24 * 60)) / 60
+    if busy_late:
+        reason = (f"Home at {fmt_12h(busy_late)}: shower, lay out tomorrow, phone charging away from the bed, "
+                  f"lights out at {fmt_12h(bed)}")
+    else:
+        reason = "Screens off, prep tomorrow"
+        reason += f" ({t_first.label.lower()} at {fmt_12h(t_first.start)})" if t_first else ""
+    reason += f" - {sleep_h:g} h of sleep before your {fmt_12h(wake)} alarm."
     place(w_start, bed, kind="wind_down", label="Wind down", reason=reason)
 
     items.sort(key=lambda i: (i.start, i.end))

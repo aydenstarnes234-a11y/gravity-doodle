@@ -26,6 +26,7 @@ class Profile:
     goals: list[dict] = field(default_factory=list)
     logs: list[dict] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    no_school: list[dict] = field(default_factory=list)     # [data] date ranges with no school
 
     @classmethod
     def from_facts(cls, facts: list[dict]) -> "Profile":
@@ -59,6 +60,8 @@ class Profile:
                 p.logs.append(d)
             elif c == "note":
                 p.notes.append(d["text"])
+            elif c == "no_school":
+                p.no_school.append(d)
         return p
 
     @property
@@ -77,6 +80,10 @@ class Profile:
     def travel_minutes(self) -> int:
         t = (self.gym or {}).get("travel_minutes")
         return DEFAULT_TRAVEL if t is None else t
+
+    @property
+    def soccer_minutes(self) -> int:
+        return (self.gym or {}).get("soccer_minutes") or 0
 
     @property
     def workouts_per_week(self) -> int:

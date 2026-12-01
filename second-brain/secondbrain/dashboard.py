@@ -17,8 +17,9 @@ SERIES = [
     ("work", "Work"),
     ("workout", "Workout"),
     ("other", "Other commitments"),
+    ("commute", "Driving"),
 ]
-_KIND_TO_SERIES = {"school": "school", "work": "work", "commitment": "other", "other": "other"}
+_KIND_TO_SERIES = {"school": "school", "work": "work", "commitment": "other", "other": "other", "commute": "commute"}
 
 
 def _pct(minutes: int) -> float:
@@ -36,12 +37,14 @@ def week_schedule(p: Profile, today: date) -> dict:
     for i in range(7):
         d = ws + timedelta(days=i)
         segs = []
-        for b in blocks_for_day(p.schedule, DAYS[i], bed):
+        for b in blocks_for_day(p.schedule, DAYS[i], bed, on=d, no_school=p.no_school):
             if b.busy:
                 segs.append((_KIND_TO_SERIES.get(b.kind, "other"), b.label, b.start, b.end))
         planned = week["planned"].get(d.isoformat())
         if planned:
-            segs.append(("workout", "Gym", parse_time(planned[0]), parse_time(planned[1])))
+            a, b_ = parse_time(planned[0]), parse_time(planned[1])
+            label = "Soccer + gym" if p.soccer_minutes and b_ - a >= p.soccer_minutes + p.session_minutes else "Gym"
+            segs.append(("workout", label, a, b_))
         iso = d.isoformat()
         status = "done" if iso in done else "skipped" if iso in skipped else "planned" if planned else ""
         rows.append({

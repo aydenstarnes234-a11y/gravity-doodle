@@ -17,7 +17,7 @@ LOG_TYPES = ["workout", "workout_skipped", "meal", "spend", "income_received", "
 CATEGORIES: dict[str, str] = {
     "schedule": "A recurring time block: school, work, commitments, or 'free' windows when you're available.",
     "sleep": "Usual wake-up and bed times.",
-    "gym": "Where you train and how long a session takes.",
+    "gym": "Where you train, how long a session takes, a second gym to alternate with, and soccer time.",
     "income": "Money coming in and how often.",
     "expense": "A recurring cost (rent, phone, subscriptions, groceries...).",
     "savings_goal": "How much you want to save per period.",
@@ -25,6 +25,7 @@ CATEGORIES: dict[str, str] = {
     "cooking": "How long you can spend cooking and your food budget.",
     "goal": "A health, money or other goal.",
     "log": "Something that happened: a workout, a skipped workout, a meal, money spent or received.",
+    "no_school": "A date or date range with no school (holidays, breaks, teacher work days).",
     "note": "Anything else worth remembering.",
 }
 
@@ -84,9 +85,9 @@ def _time(v, field, required=True):
         raise ValidationError(f"{field}: {e}") from e
 
 
-def _date(v, field, today: date):
+def _date(v, field, today: date | None):
     if v in (None, ""):
-        return today.isoformat()
+        return today.isoformat() if today else None
     try:
         return date.fromisoformat(str(v)).isoformat()
     except ValueError as e:
@@ -118,6 +119,13 @@ def normalize_fact(category: str, data: dict, today: date | None = None) -> dict
             "end": _time(d.get("end"), "end", required=False),
             "location": _str(d.get("location"), "location", required=False),
         }
+        # optional extras: stored only when given
+        extras = {
+            "commute_minutes": _int(d.get("commute_minutes"), "commute_minutes", lo=0, hi=180),
+            "start_date": _date(d.get("start_date"), "start_date", None),
+            "end_date": _date(d.get("end_date"), "end_date", None),
+        }
+        out.update({k: v for k, v in extras.items() if v})
         if out["end"] is None and out["kind"] != "free":
             raise ValidationError("end time is required for school/work/commitments")
         if out["end"] is not None and parse_time(out["end"]) <= parse_time(out["start"]) and out["end"] != "00:00":
@@ -126,12 +134,16 @@ def normalize_fact(category: str, data: dict, today: date | None = None) -> dict
     if category == "sleep":
         return {"wake": _time(d.get("wake"), "wake"), "bed": _time(d.get("bed"), "bed")}
     if category == "gym":
-        return {
+        extras = {
+            "alternate_gym": _str(d.get("alternate_gym"), "alternate_gym", required=False),
+            "soccer_minutes": _int(d.get("soccer_minutes"), "soccer_minutes", lo=0, hi=240),
+        }
+        return {**{k: v for k, v in extras.items() if v}, **{
             "name": _str(d.get("name"), "name"),
             "location": _str(d.get("location"), "location", required=False),
             "session_minutes": _int(d.get("session_minutes"), "session_minutes", lo=10, hi=240),
             "travel_minutes": _int(d.get("travel_minutes"), "travel_minutes", lo=0, hi=120),
-        }
+        }}
     if category == "income":
         return {
             "amount": _num(d.get("amount"), "amount"),
@@ -177,6 +189,14 @@ def normalize_fact(category: str, data: dict, today: date | None = None) -> dict
             "amount": amount,
             "category": (_str(d.get("category"), "category", required=False) or "").lower() or None,
         }
+    if category == "no_school":
+        start = _date(d.get("start_date"), "start_date", None)
+        if not start:
+            raise ValidationError("start_date is required")
+        end = _date(d.get("end_date"), "end_date", None) or start
+        if end < start:
+            raise ValidationError("end_date is before start_date")
+        return {"label": _str(d.get("label"), "label"), "start_date": start, "end_date": end}
     if category == "note":
         return {"text": _str(d.get("text"), "text")}
     raise ValidationError(f"unknown category {category!r}")
@@ -200,7 +220,10 @@ def summarize_fact(category: str, d: dict) -> str:
             days = ", ".join(x.title() for x in d["days"])
             end = d.get("end") or "bedtime"
             where = f" @ {d['location']}" if d.get("location") else ""
-            return f"{d['label']} ({d['kind']}): {days} {d['start']}-{end}{where}"
+            extra = f", {d['commute_minutes']} min drive each way" if d.get("commute_minutes") else ""
+            if d.get("start_date") or d.get("end_date"):
+                extra += f", {d.get('start_date') or '...'} to {d.get('end_date') or '...'}"
+            return f"{d['label']} ({d['kind']}): {days} {d['start']}-{end}{where}{extra}"
         if category == "sleep":
             return f"Wake {d['wake']}, bed {d['bed']}"
         if category == "gym":
@@ -209,6 +232,10 @@ def summarize_fact(category: str, d: dict) -> str:
                 bits.append(f"{d['session_minutes']} min sessions")
             if d.get("travel_minutes") is not None:
                 bits.append(f"{d['travel_minutes']} min travel")
+            if d.get("alternate_gym"):
+                bits.append(f"alternates with {d['alternate_gym']}")
+            if d.get("soccer_minutes"):
+                bits.append(f"{d['soccer_minutes']} min soccer before the gym")
             return ", ".join(bits)
         if category in ("income", "expense", "savings_goal"):
             name = d.get("name") or d.get("source") or "savings"
@@ -225,6 +252,9 @@ def summarize_fact(category: str, d: dict) -> str:
         if category == "log":
             amt = f" ${d['amount']:,.2f}" if d.get("amount") is not None else ""
             return f"{d['date']} {d['type'].replace('_', ' ')}: {d['description']}{amt}"
+        if category == "no_school":
+            span = d["start_date"] if d["start_date"] == d["end_date"] else f"{d['start_date']} to {d['end_date']}"
+            return f"{d['label']}: {span}"
         if category == "note":
             return d["text"]
     except (KeyError, TypeError):

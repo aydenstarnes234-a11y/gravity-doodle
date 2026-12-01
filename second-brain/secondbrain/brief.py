@@ -177,6 +177,8 @@ def _missing(p: Profile) -> list[str]:
         out.append("foods you like")
     if not p.goals:
         out.append("your health and money goals")
+    if not p.savings_goal:
+        out.append("how much you want to save each week or month")
     if not p.sleep:
         out.append("when you wake up and go to bed (using 7am / 11pm for now)")
     return out
