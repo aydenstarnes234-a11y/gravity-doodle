@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from pathlib import Path
 
-from flask import Flask, Response, flash, jsonify, redirect, render_template, request, url_for
+from flask import Flask, Response, flash, jsonify, redirect, render_template, request, send_from_directory, url_for
 
 from .ai import AIProvider, get_provider
-from . import auth
+from . import api, auth
 from .brief import build_brief
 from .dashboard import daily_spending, kpis, week_schedule
 from .db import DB
@@ -24,6 +25,20 @@ def create_app(db: DB | None = None, provider: AIProvider | None = None, auto_se
         seed(db)
     app.config.update(DB=db, PROVIDER=provider)
     auth.init_app(app)
+    app.register_blueprint(api.bp)
+
+    # React dashboard (built with `npm run build` in second-brain/web). The page shell and its
+    # JS/CSS are public so it can show its own sign-in screen; all data comes from /api.
+    web_dist = Path(__file__).resolve().parent.parent / "web" / "dist"
+
+    @app.get("/app/", defaults={"path": ""}, endpoint="react_app")
+    @app.get("/app/<path:path>", endpoint="react_app")
+    def react_app(path):
+        if not (web_dist / "index.html").exists():
+            return ("React dashboard not built yet. Run: cd second-brain/web && npm install && npm run build", 404)
+        if path and (web_dist / path).is_file():
+            return send_from_directory(web_dist, path)
+        return send_from_directory(web_dist, "index.html")
 
     @app.template_filter("money")
     def money(v):

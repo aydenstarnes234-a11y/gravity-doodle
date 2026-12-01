@@ -12,7 +12,7 @@ import secrets
 import time
 from datetime import timedelta
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import DB
@@ -20,7 +20,8 @@ from .db import DB
 MIN_LENGTH = 8
 MAX_FAILS = 5
 LOCKOUT_SECONDS = 60
-PUBLIC_ENDPOINTS = {"auth.login", "auth.setup", "static"}
+# The React app's page shell is public so it can show its own sign-in screen; all data stays behind /api.
+PUBLIC_ENDPOINTS = {"auth.login", "auth.setup", "static", "api.session_state", "api.login", "api.setup", "react_app"}
 
 bp = Blueprint("auth", __name__)
 
@@ -64,6 +65,47 @@ def _logged_in() -> bool:
     return session.get("auth") is True and session.get("epoch") == _db().get_setting("session_epoch")
 
 
+def attempt_login(password: str) -> str | None:
+    """Check a password (with lockout). Starts a session and returns None on success, else an error message."""
+    db = _db()
+    fails = current_app.config["LOGIN_FAILS"]
+    wait = int(fails["until"] - time.time())
+    if wait > 0:
+        return f"Too many wrong attempts. Try again in {wait} seconds."
+    if check_password_hash(db.get_setting("password_hash"), password or ""):
+        fails.update(count=0, until=0.0)
+        _start_session()
+        return None
+    fails["count"] += 1
+    if fails["count"] >= MAX_FAILS:
+        fails.update(count=0, until=time.time() + LOCKOUT_SECONDS)
+        return f"Too many wrong attempts. Login is locked for {LOCKOUT_SECONDS} seconds."
+    return "Wrong password."
+
+
+def create_password(password: str, confirm: str) -> str | None:
+    """First-run setup. Returns an error message, or None after setting it and signing in."""
+    db = _db()
+    if has_password(db):
+        return "A password is already set."
+    error = _validate_new(password or "", confirm or "")
+    if not error:
+        set_password(db, password)
+        _start_session()
+    return error
+
+
+def change_password_checked(current: str, password: str, confirm: str) -> str | None:
+    db = _db()
+    if not check_password_hash(db.get_setting("password_hash"), current or ""):
+        return "current password is wrong."
+    error = _validate_new(password or "", confirm or "")
+    if not error:
+        set_password(db, password)
+        _start_session()
+    return error
+
+
 def _start_session():
     session.clear()
     session.permanent = True
@@ -86,6 +128,10 @@ def init_app(app):
     def gate():
         if request.endpoint in PUBLIC_ENDPOINTS:
             return None
+        if request.path.startswith("/api/"):
+            if not _logged_in():
+                return jsonify(error="unauthorized", has_password=has_password(db)), 401
+            return None
         if not has_password(db):
             return redirect(url_for("auth.setup"))
         if not _logged_in():
@@ -100,11 +146,8 @@ def setup():
         return redirect(url_for("auth.login"))
     error = None
     if request.method == "POST":
-        pw, confirm = request.form.get("password", ""), request.form.get("confirm", "")
-        error = _validate_new(pw, confirm)
+        error = create_password(request.form.get("password", ""), request.form.get("confirm", ""))
         if not error:
-            set_password(db, pw)
-            _start_session()
             flash("Password set. You'll need it each time you sign in.")
             return redirect(url_for("index"))
     return render_template("auth.html", mode="setup", error=error)
@@ -115,24 +158,12 @@ def login():
     db = _db()
     if not has_password(db):
         return redirect(url_for("auth.setup"))
-    fails = current_app.config["LOGIN_FAILS"]
     error = None
     if request.method == "POST":
-        wait = int(fails["until"] - time.time())
-        if wait > 0:
-            error = f"Too many wrong attempts. Try again in {wait} seconds."
-        elif check_password_hash(db.get_setting("password_hash"), request.form.get("password", "")):
-            fails.update(count=0, until=0.0)
-            _start_session()
+        error = attempt_login(request.form.get("password", ""))
+        if not error:
             nxt = request.args.get("next") or ""
             return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("index"))
-        else:
-            fails["count"] += 1
-            if fails["count"] >= MAX_FAILS:
-                fails.update(count=0, until=time.time() + LOCKOUT_SECONDS)
-                error = f"Too many wrong attempts. Login is locked for {LOCKOUT_SECONDS} seconds."
-            else:
-                error = "Wrong password."
     return render_template("auth.html", mode="login", error=error)
 
 
@@ -144,15 +175,10 @@ def logout():
 
 @bp.post("/password")
 def change_password():
-    db = _db()
-    if not check_password_hash(db.get_setting("password_hash"), request.form.get("current", "")):
-        flash("Password not changed: current password is wrong.")
-        return redirect(url_for("profile"))
-    error = _validate_new(request.form.get("password", ""), request.form.get("confirm", ""))
+    error = change_password_checked(request.form.get("current", ""), request.form.get("password", ""),
+                                    request.form.get("confirm", ""))
     if error:
         flash(f"Password not changed: {error}")
         return redirect(url_for("profile"))
-    set_password(db, request.form["password"])
-    _start_session()
     flash("Password changed. Other signed-in browsers were signed out.")
     return redirect(url_for("profile"))
