@@ -1,6 +1,6 @@
 # Second Brain
 
-A local, personal planner you talk to in plain language. You tell it about your schedule, money, food and
+A local, password-protected personal dashboard you talk to in plain language. You tell it about your schedule, money, food and
 what happened today. It turns that into structured facts and builds your daily brief: timeline, open time,
 priorities, workout, meal and wind-down times with a reason for each, 3 meals with short recipes, and one money move.
 
@@ -19,9 +19,22 @@ export ANTHROPIC_API_KEY=sk-ant-...      # get one at https://console.anthropic.
 python -m secondbrain                    # open http://127.0.0.1:5000
 ```
 
-On first run the app loads an **example profile** (a student with school, two evening shifts, a gym, a budget
+**First visit:** you're asked to create a password (8+ characters). After that, every page needs it.
+Click **Lock** (top right) to sign out; sessions otherwise last 7 days.
+
+On first run the app also loads an **example profile** (a student with school, two evening shifts, a gym, a budget
 and food preferences) so everything works immediately. Replace it by talking to the app, or go to
 **What I know > Delete everything** to start blank.
+
+### Password
+
+- Stored only as a salted scrypt hash in your local database. The plain password is never saved or sent anywhere.
+- Change it under **What I know > Change password**. Changing it signs out every other browser.
+- 5 wrong attempts in a row lock login for 60 seconds.
+- **Forgot it?** Stop the app and run `python -m secondbrain reset-password`, then open the app and set a new one. Your data is kept.
+- **Delete everything** wipes your data but keeps your password.
+- The app only listens on 127.0.0.1 (your own computer). The password protects it from other people using
+  that computer's browser; it is not meant to expose the app to the internet.
 
 ### API key
 
@@ -47,9 +60,22 @@ but messages are only saved, not understood, and you get no AI meals or prioriti
 Requests use Anthropic's server-side refusal fallback (`fallbacks: "default"`). If the main model declines
 a request, the API re-runs it on a fallback model instead of failing.
 
+## The dashboard
+
+One page shows:
+
+- **Headline numbers:** spent this week vs. your weekly allowance (the bar turns amber when you're ahead of pace,
+  red when you're over), workouts done vs. your weekly target, free cash per month, savings per month.
+- **This week:** school, work, other commitments and planned gym sessions for each day, 6am to midnight, with today outlined
+  and a ✓ or ✕ next to days you worked out or skipped. Hover or tab onto a block to see its time; "View as table" lists them all.
+- **Today's priorities and money move.**
+- **Today's plan:** the timeline with meals (tap Recipe), workout and wind-down, each with its reason, and your open time.
+- **Spending this week:** a bar per day against your daily budget line. Days over budget turn red.
+- Use the arrows to look at any other day. Light and dark mode follow your system setting.
+
 ## How to add information
 
-Type or paste into the box on **Today** like you'd text a friend. Examples:
+Type or paste into the box at the top of the **Dashboard** like you'd text a friend. Examples:
 
 - `School ends at 2:45, I work Tue/Thu 5-10pm at Target, gym is Planet Fitness, I'm free on weekends after noon.`
 - `I make $400 per week, rent is $600, I want to save $300 a month.`
@@ -92,7 +118,7 @@ Not sent: your earlier messages, older logs.
 
 Not sent with the brief: locations, workplace, gym name, income source names, expense names, notes, or any message text.
 
-Nothing is sent when you open the profile or history pages, edit, delete or export.
+Nothing is sent when you open the profile or history pages, edit, delete, export, or sign in. Your password never leaves your computer.
 The exact payload builders are `build_user_payload` in `secondbrain/extract.py` and `_brief_payload` in `secondbrain/brief.py`.
 
 ## How it works
@@ -119,7 +145,8 @@ python -m pytest
 
 Covers schedule parsing and conflicts, budget math, plan adjustment (new shift, skipped or completed workouts, sleep changes),
 extraction from 8 sample messages using fixed model outputs in `tests/fixtures/extraction/`, the brief (disliked-food filter,
-caching, minimal payload), and the web flows. No test calls the network.
+caching, minimal payload), the dashboard numbers, the password gate (setup, login, lockout, change, reset), and the web flows.
+No test calls the network.
 
 ## Not built yet
 
