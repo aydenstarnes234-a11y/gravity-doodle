@@ -1,0 +1,24 @@
+{
+  "message": "I like chicken. Actually I only have 15 minutes to cook now.",
+  "today": "2026-12-01",
+  "stored": [
+    ["food", {"item": "chicken", "sentiment": "like"}],
+    ["cooking", {"max_minutes": 20, "food_budget_per_week": null}]
+  ],
+  "response": {
+    "reply": "Updated your cooking time to 15 minutes.",
+    "remove_ids": [],
+    "add": {
+      "schedule": [], "sleep": [], "gym": [], "income": [], "expense": [], "savings_goal": [],
+      "food": [{"item": "chicken", "sentiment": "like"}],
+      "cooking": [{"max_minutes": 15}],
+      "goal": [], "log": [], "note": []
+    }
+  },
+  "expect": {
+    "unchanged": 1,
+    "removed": 1,
+    "facts": {"food": 1, "cooking": 1},
+    "contains": [["cooking", {"max_minutes": 15, "food_budget_per_week": null}]]
+  }
+}

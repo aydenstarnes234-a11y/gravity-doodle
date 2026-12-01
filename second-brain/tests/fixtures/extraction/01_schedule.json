@@ -1,0 +1,28 @@
+{
+  "message": "School ends at 2:45, I work Tue/Thu 5-10pm at Target, gym is Planet Fitness, I'm free on weekends after noon.",
+  "today": "2026-12-01",
+  "stored": [],
+  "response": {
+    "reply": "Got it: work Tue/Thu evenings at Target, Planet Fitness as your gym, and free weekend afternoons.",
+    "follow_up": "What time does school start?",
+    "remove_ids": [],
+    "add": {
+      "schedule": [
+        {"label": "Work", "kind": "work", "days": ["tue", "thu"], "start": "17:00", "end": "22:00", "location": "Target"},
+        {"label": "Free time", "kind": "free", "days": ["sat", "sun"], "start": "12:00"}
+      ],
+      "sleep": [], "gym": [{"name": "Planet Fitness"}], "income": [], "expense": [], "savings_goal": [],
+      "food": [], "cooking": [], "goal": [], "log": [],
+      "note": [{"text": "School ends at 14:45 on school days."}]
+    }
+  },
+  "expect": {
+    "follow_up_contains": "school start",
+    "facts": {"schedule": 2, "gym": 1, "note": 1},
+    "contains": [
+      ["schedule", {"label": "Work", "kind": "work", "days": ["tue", "thu"], "start": "17:00", "end": "22:00", "location": "Target"}],
+      ["schedule", {"label": "Free time", "kind": "free", "days": ["sat", "sun"], "start": "12:00", "end": null, "location": null}],
+      ["gym", {"name": "Planet Fitness", "location": null, "session_minutes": null, "travel_minutes": null}]
+    ]
+  }
+}

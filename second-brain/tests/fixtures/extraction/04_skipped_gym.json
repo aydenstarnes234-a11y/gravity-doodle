@@ -1,0 +1,28 @@
+{
+  "message": "I skipped the gym today and ordered food.",
+  "today": "2026-12-01",
+  "stored": [],
+  "response": {
+    "reply": "Logged a skipped workout and a takeout meal for today.",
+    "follow_up": "About how much was the food order?",
+    "remove_ids": [],
+    "add": {
+      "schedule": [], "sleep": [], "gym": [], "income": [], "expense": [], "savings_goal": [],
+      "food": [], "cooking": [], "goal": [],
+      "log": [
+        {"type": "workout_skipped", "date": "2026-12-01", "description": "Skipped the gym"},
+        {"type": "meal", "date": "2026-12-01", "description": "Ordered takeout"},
+        {"type": "spend", "date": "2026-12-01", "description": "Food order", "category": "takeout"}
+      ],
+      "note": []
+    }
+  },
+  "expect": {
+    "follow_up_contains": "how much",
+    "facts": {"log": 3},
+    "contains": [
+      ["log", {"type": "workout_skipped", "date": "2026-12-01", "description": "Skipped the gym", "amount": null, "category": null}],
+      ["log", {"type": "spend", "date": "2026-12-01", "description": "Food order", "amount": null, "category": "takeout"}]
+    ]
+  }
+}

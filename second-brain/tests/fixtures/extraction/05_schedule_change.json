@@ -1,0 +1,30 @@
+{
+  "message": "I don't work Thursdays anymore, it's Tuesday 5-10 and Saturday 10am-4pm now.",
+  "today": "2026-12-01",
+  "stored": [
+    ["schedule", {"label": "Work", "kind": "work", "days": ["tue", "thu"], "start": "17:00", "end": "22:00", "location": "Target"}],
+    ["gym", {"name": "Planet Fitness", "location": null, "session_minutes": null, "travel_minutes": null}]
+  ],
+  "response": {
+    "reply": "Updated: Tuesday evenings and Saturday daytime shifts, no more Thursdays.",
+    "remove_ids": [1],
+    "add": {
+      "schedule": [
+        {"label": "Work", "kind": "work", "days": ["tue"], "start": "17:00", "end": "22:00", "location": "Target"},
+        {"label": "Work", "kind": "work", "days": ["sat"], "start": "10:00", "end": "16:00", "location": "Target"}
+      ],
+      "sleep": [], "gym": [], "income": [], "expense": [], "savings_goal": [],
+      "food": [], "cooking": [], "goal": [], "log": [], "note": []
+    }
+  },
+  "expect": {
+    "removed": 1,
+    "facts": {"schedule": 2, "gym": 1},
+    "contains": [
+      ["schedule", {"label": "Work", "kind": "work", "days": ["sat"], "start": "10:00", "end": "16:00", "location": "Target"}]
+    ],
+    "absent": [
+      ["schedule", {"label": "Work", "kind": "work", "days": ["tue", "thu"], "start": "17:00", "end": "22:00", "location": "Target"}]
+    ]
+  }
+}

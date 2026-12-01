@@ -1,0 +1,27 @@
+{
+  "message": "I like chicken, rice, eggs, and spicy food. I hate mushrooms. I have 20 minutes to cook.",
+  "today": "2026-12-01",
+  "stored": [],
+  "response": {
+    "reply": "Got your food likes, no mushrooms, and a 20-minute cooking limit.",
+    "remove_ids": [],
+    "add": {
+      "schedule": [], "sleep": [], "gym": [], "income": [], "expense": [], "savings_goal": [],
+      "food": [
+        {"item": "Chicken", "sentiment": "like"}, {"item": "rice", "sentiment": "like"},
+        {"item": "eggs", "sentiment": "like"}, {"item": "spicy food", "sentiment": "like"},
+        {"item": "mushrooms", "sentiment": "dislike"}
+      ],
+      "cooking": [{"max_minutes": 20}],
+      "goal": [], "log": [], "note": []
+    }
+  },
+  "expect": {
+    "facts": {"food": 5, "cooking": 1},
+    "contains": [
+      ["food", {"item": "chicken", "sentiment": "like"}],
+      ["food", {"item": "mushrooms", "sentiment": "dislike"}],
+      ["cooking", {"max_minutes": 20, "food_budget_per_week": null}]
+    ]
+  }
+}

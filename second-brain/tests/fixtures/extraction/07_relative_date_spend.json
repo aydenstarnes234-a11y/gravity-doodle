@@ -1,0 +1,27 @@
+{
+  "message": "yesterday i spent $12.50 on lunch and hit legs at the gym. want to work out 4x a week",
+  "today": "2026-12-01",
+  "stored": [],
+  "response": {
+    "reply": "Logged yesterday's leg day and $12.50 lunch, and set a 4x/week workout goal.",
+    "remove_ids": [],
+    "add": {
+      "schedule": [], "sleep": [], "gym": [], "income": [], "expense": [], "savings_goal": [],
+      "food": [], "cooking": [],
+      "goal": [{"area": "health", "text": "Work out 4 times a week", "workouts_per_week": 4}],
+      "log": [
+        {"type": "spend", "date": "2026-11-30", "description": "Lunch", "amount": 12.5, "category": "food"},
+        {"type": "workout", "date": "2026-11-30", "description": "Leg day"}
+      ],
+      "note": []
+    }
+  },
+  "expect": {
+    "facts": {"log": 2, "goal": 1},
+    "contains": [
+      ["log", {"type": "spend", "date": "2026-11-30", "description": "Lunch", "amount": 12.5, "category": "food"}],
+      ["log", {"type": "workout", "date": "2026-11-30", "description": "Leg day", "amount": null, "category": null}],
+      ["goal", {"area": "health", "text": "Work out 4 times a week", "target": null, "workouts_per_week": 4}]
+    ]
+  }
+}

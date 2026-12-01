@@ -1,0 +1,25 @@
+{
+  "message": "I make $400 per week, rent is $600, I want to save $300 a month.",
+  "today": "2026-12-01",
+  "stored": [],
+  "response": {
+    "reply": "Noted: $400/week income, $600 rent, and a $300/month savings goal.",
+    "remove_ids": [],
+    "add": {
+      "schedule": [], "sleep": [], "gym": [],
+      "income": [{"amount": 400, "period": "week", "source": "job"}],
+      "expense": [{"name": "Rent", "amount": 600, "period": "month", "category": "housing"}],
+      "savings_goal": [{"amount": 300, "period": "month"}],
+      "food": [], "cooking": [], "goal": [], "log": [], "note": []
+    }
+  },
+  "expect": {
+    "follow_up": null,
+    "facts": {"income": 1, "expense": 1, "savings_goal": 1},
+    "contains": [
+      ["income", {"amount": 400.0, "period": "week", "source": "job"}],
+      ["expense", {"name": "Rent", "amount": 600.0, "period": "month", "category": "housing"}],
+      ["savings_goal", {"amount": 300.0, "period": "month"}]
+    ]
+  }
+}
