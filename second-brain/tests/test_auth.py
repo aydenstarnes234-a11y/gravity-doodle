@@ -16,7 +16,7 @@ def app_and_db():
 def test_first_visit_requires_creating_password():
     app, db = app_and_db()
     c = app.test_client()
-    for path in ["/", "/profile", "/history", "/export.json", "/login"]:
+    for path in ["/classic", "/profile", "/history", "/export.json", "/login"]:
         r = c.get(path)
         assert r.status_code == 302 and "/setup" in r.headers["Location"], path
     assert c.post("/tell", data={"text": "x"}).status_code == 302 and db.messages() == []
@@ -29,7 +29,7 @@ def test_first_visit_requires_creating_password():
     r = c.post("/setup", data={"password": "longenough1", "confirm": "longenough1"})
     assert r.status_code == 302 and auth.has_password(db)
     assert "longenough1" not in db.get_setting("password_hash")   # stored hashed
-    assert c.get("/").status_code == 200                          # signed in right after setup
+    assert c.get("/classic").status_code == 200                          # signed in right after setup
     assert c.get("/setup").status_code == 302                     # can't re-run setup
 
 
@@ -42,14 +42,14 @@ def test_login_required_and_wrong_password_rejected():
     assert b"Downtown" not in r.data
     r = c.post("/login", data={"password": "nope"})
     assert b"Wrong password" in r.data
-    assert c.get("/").status_code == 302
+    assert c.get("/classic").status_code == 302
 
     r = c.post("/login?next=/history", data={"password": "longenough1"})
     assert r.headers["Location"].endswith("/history")
-    assert c.get("/").status_code == 200
+    assert c.get("/classic").status_code == 200
 
     c.post("/logout")
-    assert c.get("/").status_code == 302
+    assert c.get("/classic").status_code == 302
 
 
 def test_open_redirect_blocked():
@@ -67,7 +67,7 @@ def test_lockout_after_repeated_failures():
         r = c.post("/login", data={"password": "bad"})
     assert b"locked" in r.data
     r = c.post("/login", data={"password": "longenough1"})   # even the right password waits
-    assert b"Try again in" in r.data and c.get("/").status_code == 302
+    assert b"Try again in" in r.data and c.get("/classic").status_code == 302
 
 
 def test_change_password_signs_out_other_sessions():
@@ -80,10 +80,10 @@ def test_change_password_signs_out_other_sessions():
     r = a.post("/password", data={"current": "wrong", "password": "newpassword", "confirm": "newpassword"}, follow_redirects=True)
     assert b"current password is wrong" in r.data
     a.post("/password", data={"current": "longenough1", "password": "newpassword", "confirm": "newpassword"})
-    assert a.get("/").status_code == 200       # the browser that changed it stays signed in
-    assert b.get("/").status_code == 302       # every other session is signed out
+    assert a.get("/classic").status_code == 200       # the browser that changed it stays signed in
+    assert b.get("/classic").status_code == 302       # every other session is signed out
     b.post("/login", data={"password": "newpassword"})
-    assert b.get("/").status_code == 200
+    assert b.get("/classic").status_code == 200
 
 
 def test_reset_password_keeps_data_and_wipe_keeps_password():

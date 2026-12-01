@@ -21,7 +21,7 @@ MIN_LENGTH = 8
 MAX_FAILS = 5
 LOCKOUT_SECONDS = 60
 # The React app's page shell is public so it can show its own sign-in screen; all data stays behind /api.
-PUBLIC_ENDPOINTS = {"auth.login", "auth.setup", "static", "api.session_state", "api.login", "api.setup", "react_app"}
+PUBLIC_ENDPOINTS = {"auth.login", "auth.setup", "static", "api.session_state", "api.login", "api.setup", "react_app", "root"}
 
 bp = Blueprint("auth", __name__)
 
@@ -149,7 +149,7 @@ def setup():
         error = create_password(request.form.get("password", ""), request.form.get("confirm", ""))
         if not error:
             flash("Password set. You'll need it each time you sign in.")
-            return redirect(url_for("index"))
+            return redirect(url_for("root"))
     return render_template("auth.html", mode="setup", error=error)
 
 
@@ -163,7 +163,7 @@ def login():
         error = attempt_login(request.form.get("password", ""))
         if not error:
             nxt = request.args.get("next") or ""
-            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("index"))
+            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("root"))
     return render_template("auth.html", mode="login", error=error)
 
 

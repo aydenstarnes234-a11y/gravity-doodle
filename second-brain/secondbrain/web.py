@@ -54,7 +54,12 @@ def create_app(db: DB | None = None, provider: AIProvider | None = None, auto_se
         except ValueError:
             return date.today()
 
-    @app.get("/")
+    @app.get("/", endpoint="root")
+    def root():
+        # The React dashboard is the main app once built; otherwise fall back to the classic pages.
+        return redirect("/app/" if (web_dist / "index.html").exists() else url_for("index"))
+
+    @app.get("/classic")
     def index():
         d = _day()
         brief = build_brief(db, provider, d)

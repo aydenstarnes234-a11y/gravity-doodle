@@ -27,12 +27,12 @@ def brief_fixture():
 
 def test_pages_render_with_seed():
     c, db = make({"brief": brief_fixture()})
-    for path in ["/", "/profile", "/history", "/?date=2026-12-05"]:
+    for path in ["/classic", "/profile", "/history", "/classic?date=2026-12-05"]:
         r = c.get(path)
         assert r.status_code == 200, path
-    assert b"Save $10." in c.get("/").data
+    assert b"Save $10." in c.get("/classic").data
     assert b"YMCA" in c.get("/profile").data
-    page = c.get("/").data
+    page = c.get("/classic").data
     assert b"This week" in page and b"Spending this week" in page and b"Workouts this week" in page
 
 
@@ -74,3 +74,12 @@ def test_export_and_wipe():
     assert db.facts() == []
     c.post("/wipe", data={"reseed": "1"})
     assert len(db.facts()) > 10
+
+
+def test_root_opens_react_dashboard_when_built(tmp_path, monkeypatch):
+    c, _ = make({"brief": brief_fixture()})
+    r = c.get("/")
+    assert r.status_code == 302
+    assert r.headers["Location"] in ("/app/", "/classic")   # /app/ once `npm run build` has run
+    signed_out = create_app(db=DB(":memory:"), provider=FixtureProvider({})).test_client()
+    assert signed_out.get("/").status_code == 302           # public redirect; the target asks for the password

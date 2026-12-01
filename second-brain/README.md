@@ -8,8 +8,8 @@ Runs on your machine. Data lives in one SQLite file.
 
 Two parts:
 - **Back end (Python + Flask):** planning logic, budget math, Claude calls, password, database, and a JSON API at `/api`.
-- **Dashboard (React + TypeScript + Tailwind + Framer Motion)** in `web/`, served by Flask at `/app/`.
-  The original server-rendered pages still work at `/`.
+- **Dashboard (React + TypeScript + Tailwind + Framer Motion)** in `web/`, served by Flask. `/` opens it
+  (at `/app/`). The original server-rendered pages still work at `/classic`.
 
 ## Setup
 
@@ -23,8 +23,28 @@ pip install -r requirements.txt
 cd web && npm install && npm run build && cd ..   # build the React dashboard (again after any change in web/)
 
 export ANTHROPIC_API_KEY=sk-ant-...      # get one at https://console.anthropic.com/
-python -m secondbrain                    # open http://127.0.0.1:5000/app/
+python -m secondbrain                    # open http://127.0.0.1:5000
 ```
+
+### Open it by typing `ayden`
+
+Run the installer once. It adds an `ayden` command to your terminal:
+
+```bash
+bash scripts/install-ayden.sh                                        # macOS / Linux
+powershell -ExecutionPolicy Bypass -File scripts\install-ayden.ps1   # Windows
+```
+
+Then open a new terminal and type:
+
+- `ayden`: starts Second Brain in the background if it isn't running (rebuilding the dashboard first if
+  anything in `web/` changed), then opens the dashboard in your browser. If it's already running, it just opens the browser.
+- `ayden stop`: stops it.
+
+The installer adds a small marked block to `~/.zshrc`, `~/.bashrc` or `~/.bash_profile` (Windows: your PowerShell
+profile). Running it again replaces that block. To remove `ayden`, delete the lines between
+`# >>> second-brain ayden >>>` and `# <<< second-brain ayden <<<`. The background app's log is `~/.second-brain/server.log`.
+`ayden` starts the app with your terminal's environment, so keep `export ANTHROPIC_API_KEY=...` in your shell startup file.
 
 ### Working on the dashboard (live reload)
 
