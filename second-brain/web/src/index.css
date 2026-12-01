@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Dark glass theme. Chart hues are the dark-surface palette steps, validated for
+   colorblind separation and 3:1 contrast against --surface. */
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --surface: #161b2e;
+  --s-school: #338ced;
+  --s-work: #e76624;
+  --s-workout: #00a888;
+  --s-other: #d28e05;
+  --s-commute: #5a5a6e;
+  --good: #34d399;
+  --warn: #fbbf24;
+  --critical: #eb6263;
+  --accent: #338ced;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(99, 102, 241, 0.25), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(16, 185, 129, 0.15), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+@layer components {
+  .glass-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    min-width: 0;
+  }
+  .btn {
+    border-radius: 0.75rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    color: #fff;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .btn-ghost {
+    border-radius: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    color: #93c5fd;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+  }
+  .btn-danger {
+    border-radius: 0.75rem;
+    padding: 0.4rem 0.9rem;
+    color: var(--critical);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+  }
+  .field {
+    width: 100%;
+    border-radius: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font: inherit;
+  }
+  .field::placeholder { color: rgba(255, 255, 255, 0.4); }
+  .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: 600;
+  }
+}

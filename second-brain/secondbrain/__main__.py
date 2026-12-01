@@ -20,7 +20,9 @@ def main():
         sys.exit(2)
     port = int(os.environ.get("PORT", "5000"))
     app = create_app(auto_seed=os.environ.get("SECOND_BRAIN_NO_SEED") != "1")
-    print(f"Second Brain running at http://127.0.0.1:{port}  (AI: {app.config['PROVIDER'].name}, DB: {app.config['DB'].path})")
+    print(f"Second Brain (AI: {app.config['PROVIDER'].name}, DB: {app.config['DB'].path})")
+    print(f"  React dashboard: http://127.0.0.1:{port}/app/   (build it once: cd web && npm install && npm run build)")
+    print(f"  Classic pages:   http://127.0.0.1:{port}/")
     app.run(host="127.0.0.1", port=port, debug=False)
 
 

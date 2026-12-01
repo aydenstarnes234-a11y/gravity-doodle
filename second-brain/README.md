@@ -4,23 +4,42 @@ A local, password-protected personal dashboard you talk to in plain language. Yo
 what happened today. It turns that into structured facts and builds your daily brief: timeline, open time,
 priorities, workout, meal and wind-down times with a reason for each, 3 meals with short recipes, and one money move.
 
-Day 1 version. Runs on your machine. Data lives in one SQLite file.
+Runs on your machine. Data lives in one SQLite file.
+
+Two parts:
+- **Back end (Python + Flask):** planning logic, budget math, Claude calls, password, database, and a JSON API at `/api`.
+- **Dashboard (React + TypeScript + Tailwind + Framer Motion)** in `web/`, served by Flask at `/app/`.
+  The original server-rendered pages still work at `/`.
 
 ## Setup
 
-Requires Python 3.10+.
+Requires Python 3.10+ and Node.js 20+.
 
 ```bash
 cd second-brain
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
+cd web && npm install && npm run build && cd ..   # build the React dashboard (again after any change in web/)
+
 export ANTHROPIC_API_KEY=sk-ant-...      # get one at https://console.anthropic.com/
-python -m secondbrain                    # open http://127.0.0.1:5000
+python -m secondbrain                    # open http://127.0.0.1:5000/app/
 ```
 
+### Working on the dashboard (live reload)
+
+Run the back end and the Vite dev server side by side; Vite forwards `/api` calls to Flask:
+
+```bash
+python -m secondbrain              # terminal 1 (port 5000)
+cd web && npm run dev              # terminal 2, open http://localhost:5173/app/
+```
+
+`npm test` runs the front-end tests; `npm run typecheck` checks the TypeScript.
+
 **First visit:** you're asked to create a password (8+ characters). After that, every page needs it.
-Click **Lock** (top right) to sign out; sessions otherwise last 7 days.
+Click **Lock** (top right) to sign out; sessions otherwise last 7 days. The React dashboard and the classic
+pages share the same password and sign-in.
 
 On first run the app loads the **seed profile** in `secondbrain/seed.py`, so it plans your real week immediately:
 
@@ -84,6 +103,8 @@ One page shows:
 - **Today's plan:** the timeline with meals (tap Recipe), workout and wind-down, each with its reason, and your open time.
 - **Spending this week:** a bar per day against your daily budget line. Days over budget turn red.
 - Use the arrows to look at any other day. The look is a dark "glass" theme: frosted cards, gradient icon badges, and headline cards that lift when you hover them.
+- In the React dashboard, charts and cards animate in, tooltips work on hover and keyboard focus, recipes expand
+  in place, and pages slide between tabs. Animations turn off if your system's "reduce motion" setting is on.
 
 ## How to add information
 
@@ -161,12 +182,13 @@ facts -> schedule/routine/budget engines (deterministic, no AI) -> timeline, gap
 ## Tests
 
 ```bash
-python -m pytest
+python -m pytest                 # back end
+cd web && npm test               # React components
 ```
 
 Covers the seed profile (school calendar, shift days, drive time, soccer + gym split), schedule parsing and conflicts, budget math, plan adjustment (new shift, skipped or completed workouts, sleep changes),
 extraction from 8 sample messages using fixed model outputs in `tests/fixtures/extraction/`, the brief (disliked-food filter,
-caching, minimal payload), the dashboard numbers, the password gate (setup, login, lockout, change, reset), and the web flows.
+caching, minimal payload), the dashboard numbers, the password gate (setup, login, lockout, change, reset), the JSON API, and the web flows.
 No test calls the network.
 
 ## Not built yet
