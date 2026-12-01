@@ -26,6 +26,13 @@ CREATE TABLE IF NOT EXISTS facts (
     updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS facts_category ON facts(category);
+CREATE TABLE IF NOT EXISTS chat (
+    id INTEGER PRIMARY KEY,
+    role TEXT NOT NULL,        -- 'user' or 'assistant'
+    text TEXT NOT NULL,
+    changes_json TEXT,         -- what the assistant changed in this turn
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -151,6 +158,27 @@ class DB:
         self.conn.execute("DELETE FROM briefs")
         self.conn.commit()
 
+    # ---- assistant chat -----------------------------------------------------
+    def add_chat(self, role: str, text: str, changes: list | None = None) -> int:
+        cur = self.conn.execute("INSERT INTO chat(role, text, changes_json, created_at) VALUES (?,?,?,?)",
+                                (role, text, json.dumps(changes or []), _now()))
+        self.conn.commit()
+        return cur.lastrowid
+
+    def chat_history(self, limit: int = 100) -> list[dict]:
+        """Oldest first; never starts with an assistant turn."""
+        rows = self.conn.execute("SELECT * FROM chat ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+        out = [{**dict(r), "changes": json.loads(r["changes_json"] or "[]")} for r in reversed(rows)]
+        for o in out:
+            o.pop("changes_json", None)
+        while out and out[0]["role"] != "user":
+            out.pop(0)
+        return out
+
+    def clear_chat(self):
+        self.conn.execute("DELETE FROM chat")
+        self.conn.commit()
+
     # ---- settings (password hash, session key) ----------------------------
     def get_setting(self, key: str) -> str | None:
         r = self.conn.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
@@ -170,8 +198,9 @@ class DB:
             self.conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 0
 
     def wipe(self):
-        self.conn.executescript("DELETE FROM facts; DELETE FROM messages; DELETE FROM briefs;")
+        self.conn.executescript("DELETE FROM facts; DELETE FROM messages; DELETE FROM briefs; DELETE FROM chat;")
         self.conn.commit()
 
     def export(self) -> dict:
-        return {"exported_at": _now(), "facts": self.facts(), "messages": self.messages(10_000)}
+        return {"exported_at": _now(), "facts": self.facts(), "messages": self.messages(10_000),
+                "assistant_chat": self.chat_history(100_000)}

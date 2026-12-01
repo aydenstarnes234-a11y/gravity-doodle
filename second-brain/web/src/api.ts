@@ -1,4 +1,4 @@
-import type { Dashboard, Fact, FactValue, Message, TellResult } from './types';
+import type { ChatChange, ChatTurn, Dashboard, Fact, FactValue, Message, TellResult } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -43,6 +43,10 @@ export const api = {
   messages: () => call<{ messages: Message[] }>('GET', '/messages'),
   deleteMessage: (id: number, withFacts: boolean) =>
     call<{ ok: true }>('DELETE', `/messages/${id}`, { with_facts: withFacts }),
+
+  chatHistory: () => call<{ history: ChatTurn[] }>('GET', '/chat'),
+  chat: (text: string) => call<{ reply: string; changes: ChatChange[] }>('POST', '/chat', { text }),
+  clearChat: () => call<{ ok: true }>('DELETE', '/chat'),
 
   exportUrl: '/api/export',
   wipe: (reseed: boolean) => call<{ ok: true }>('POST', '/wipe', { reseed }),

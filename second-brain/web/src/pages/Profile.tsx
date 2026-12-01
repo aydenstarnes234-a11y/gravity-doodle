@@ -109,7 +109,11 @@ export default function Profile() {
   const [data, setData] = useState<{ categories: Record<string, string>; facts: Fact[] } | null>(null);
   const [showPw, setShowPw] = useState(false);
   const load = () => api.facts().then(setData);
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    window.addEventListener('sb:data-changed', load);
+    return () => window.removeEventListener('sb:data-changed', load);
+  }, []);
 
   async function wipe(reseed: boolean) {
     const q = reseed ? 'Replace everything with the seed profile?' : 'Delete ALL facts and messages?';

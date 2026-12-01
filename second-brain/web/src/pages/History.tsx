@@ -6,7 +6,11 @@ import type { Message } from '../types';
 export default function History() {
   const [messages, setMessages] = useState<Message[] | null>(null);
   const load = () => api.messages().then((r) => setMessages(r.messages));
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    window.addEventListener('sb:data-changed', load);
+    return () => window.removeEventListener('sb:data-changed', load);
+  }, []);
 
   async function remove(id: number, withFacts: boolean) {
     if (withFacts && !confirm('Also delete facts learned from this message?')) return;

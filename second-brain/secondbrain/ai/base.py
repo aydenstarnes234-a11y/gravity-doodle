@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import os
-from typing import Protocol
+from typing import Callable, Protocol
 
 
 class AIError(RuntimeError):
@@ -15,6 +15,15 @@ class AIUnavailable(AIError):
 
 class AIProvider(Protocol):
     name: str
+
+    def run_tools(self, *, task: str, system: str, messages: list[dict], tools: list[dict],
+                  execute: Callable[[str, dict], str], max_steps: int = 15) -> str:
+        """Chat with tools: let the model call `execute(name, input)` until it answers.
+
+        `execute` returns the tool's text result or raises ValueError (sent back as an error
+        result). Returns the model's final text.
+        """
+        ...
 
     def generate_json(self, *, task: str, system: str, user: str, schema: dict) -> dict:
         """Return a dict matching `schema`.
@@ -32,6 +41,9 @@ class NoProvider:
         self.reason = reason
 
     def generate_json(self, **_):
+        raise AIUnavailable(self.reason)
+
+    def run_tools(self, **_):
         raise AIUnavailable(self.reason)
 
 

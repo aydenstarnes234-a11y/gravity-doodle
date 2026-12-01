@@ -167,3 +167,16 @@ export interface Fact {
   source_message_id: number | null;
   summary: string;
 }
+
+export interface ChatChange {
+  action: 'added' | 'updated' | 'removed';
+  category: string;
+  summary: string;
+  id: number | null;
+}
+
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  text: string;
+  changes: ChatChange[];
+}

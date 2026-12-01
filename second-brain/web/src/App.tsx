@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Brain, History as HistoryIcon, LayoutDashboard, Lock, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import Assistant from './components/Assistant';
 import { TooltipProvider } from './components/Tooltip';
 import Dashboard from './pages/Dashboard';
 import History from './pages/History';
@@ -75,6 +76,7 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </main>
+      <Assistant />
     </TooltipProvider>
   );
 }

@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from flask import Blueprint, current_app, jsonify, request, session
 
-from . import auth
+from . import assistant, auth
 from .brief import build_brief
 from .dashboard import daily_spending, kpis, week_schedule
 from .db import DB
@@ -114,6 +114,26 @@ def tell():
         return jsonify(error="Say something first."), 400
     result = process_message(_db(), _provider(), text)
     return jsonify(result)
+
+
+# ---- assistant chat --------------------------------------------------------
+@bp.get("/chat")
+def chat_history():
+    return jsonify(history=_db().chat_history(200))
+
+
+@bp.post("/chat")
+def chat():
+    text = (_json().get("text") or "").strip()
+    if not text:
+        return jsonify(error="Say something first."), 400
+    return jsonify(assistant.chat(_db(), _provider(), text))
+
+
+@bp.delete("/chat")
+def clear_chat():
+    _db().clear_chat()
+    return jsonify(ok=True)
 
 
 # ---- facts -----------------------------------------------------------------

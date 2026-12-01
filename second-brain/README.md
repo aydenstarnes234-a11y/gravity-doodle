@@ -159,6 +159,21 @@ Under the box you'll see what it understood: green **+** for facts added, grey *
 red **x** for anything rejected. It asks one short follow-up question only when something essential is missing.
 Pasted notes and voice-to-text transcripts work the same way.
 
+## The assistant ("Ask your brain")
+
+The button at the bottom right of the dashboard opens a chat with an assistant that can change anything the
+app stores. Ask in plain language:
+
+- "Move my Sunday shift to 4pm" / "I got a Monday shift 5 to close"
+- "I want to save $100 a week" / "I spent $14 on lunch today"
+- "Delete the note about Costco" / "What does Saturday look like?"
+
+Each reply lists exactly what it added, changed or removed, and the dashboard refreshes right away. Every change
+goes through the same checks as editing by hand (bad times or amounts are refused), and edits it makes are tagged
+`user` on the What I know page. It asks you to confirm before deleting more than three things or resetting
+everything. It can't change your password, your API key, or the app's design or code. The chat history is kept
+locally (trash icon to clear it); **Delete everything** clears it too. It needs `ANTHROPIC_API_KEY` to work.
+
 ## Correcting what it knows
 
 - **What I know** lists every stored or inferred fact, with its source (`ai` / `user` / `seed`) and a link
@@ -169,7 +184,7 @@ Pasted notes and voice-to-text transcripts work the same way.
 
 ## What gets sent to the AI provider
 
-Only two kinds of request ever leave your machine, both to Anthropic's API:
+Only three kinds of request ever leave your machine, all to Anthropic's API:
 
 **1. When you send a message (extraction):**
 - the text of that one message
@@ -191,8 +206,16 @@ Not sent with the brief: locations, workplace and school names, income source an
 (age, employer, owner's name, memberships), or any message text. The gym name does go out as part of a workout's
 timeline label.
 
-Nothing is sent when you open the profile or history pages, edit, delete, export, or sign in. Your password never leaves your computer.
-The exact payload builders are `build_user_payload` in `secondbrain/extract.py` and `_brief_payload` in `secondbrain/brief.py`.
+**3. When you chat with the assistant:**
+- your new chat message and the last 20 chat turns (text only)
+- today's date
+- the results of the tools it uses to answer, which can include any stored fact (notes included), logs from the
+  last 30 days, your recent dashboard messages, and a day's computed plan and budget numbers
+
+Nothing is sent when you open the profile or history pages, edit, delete, export, or sign in. Your password and
+API key are never sent, and the assistant has no tool that can read or change them.
+The exact payload builders are `build_user_payload` in `secondbrain/extract.py`, `_brief_payload` in
+`secondbrain/brief.py`, and the tools in `secondbrain/assistant.py`.
 
 ## How it works
 

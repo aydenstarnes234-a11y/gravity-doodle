@@ -20,3 +20,22 @@ class FixtureProvider:
         if r is None:
             raise AIError(f"no fixture for task {task!r}")
         return r
+
+    def run_tools(self, *, task: str, system: str, messages: list[dict], tools: list[dict],
+                  execute, max_steps: int = 15) -> str:
+        """Replays a script: a list of steps, each {"tool_calls": [{"name", "input"}]} or {"text": "..."}.
+        Tool results (or errors) are recorded in self.tool_results for assertions."""
+        self.calls.append({"task": task, "system": system, "messages": messages, "tools": tools})
+        script = self.responses(task, messages) if callable(self.responses) else self.responses.get(task)
+        if script is None:
+            raise AIError(f"no fixture for task {task!r}")
+        self.tool_results = getattr(self, "tool_results", [])
+        for step in script[:max_steps]:
+            if "text" in step:
+                return step["text"]
+            for call in step.get("tool_calls", []):
+                try:
+                    self.tool_results.append({"name": call["name"], "ok": True, "result": execute(call["name"], call.get("input", {}))})
+                except ValueError as e:
+                    self.tool_results.append({"name": call["name"], "ok": False, "result": str(e)})
+        raise AIError("script ended without a reply")

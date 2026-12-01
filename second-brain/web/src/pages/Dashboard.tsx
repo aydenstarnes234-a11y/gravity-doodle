@@ -42,6 +42,10 @@ export default function Dashboard() {
   }, [date]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    window.addEventListener('sb:data-changed', load);
+    return () => window.removeEventListener('sb:data-changed', load);
+  }, [load]);
 
   async function regenerate() {
     if (!data) return;
