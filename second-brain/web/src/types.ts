@@ -49,6 +49,8 @@ export interface Brief {
   priorities: string[];
   money_move: string;
   ai_error: string | null;
+  /** Informational note about the AI part (e.g. it's being written, or it's out of date). */
+  ai_status?: string | null;
   missing: string[];
   meal_warnings: string[];
   conflicts: string[];

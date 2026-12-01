@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Download, Pencil, Trash2 } from 'lucide-react';
+import { Copy, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { askConfirm } from '../confirm';
 import type { Fact, FactValue } from '../types';
 
 const toText = (v: FactValue) => (Array.isArray(v) ? v.join(', ') : v == null ? '' : String(v));
@@ -29,7 +30,7 @@ function FactRow({ fact, onChange }: { fact: Fact; onChange: () => void }) {
     }
   }
   async function remove() {
-    if (!confirm(`Delete "${fact.summary}"?`)) return;
+    if (!(await askConfirm(`Delete "${fact.summary}"?`))) return;
     await api.deleteFact(fact.id);
     onChange();
   }
@@ -108,6 +109,15 @@ function PasswordForm() {
 export default function Profile() {
   const [data, setData] = useState<{ categories: Record<string, string>; facts: Fact[] } | null>(null);
   const [showPw, setShowPw] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+  async function copyData() {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(await api.exportData(), null, 1));
+      setCopied('Copied all your data as JSON.');
+    } catch {
+      setCopied("Couldn't copy - your browser blocked the clipboard.");
+    }
+  }
   const load = () => api.facts().then(setData);
   useEffect(() => {
     load();
@@ -117,7 +127,7 @@ export default function Profile() {
 
   async function wipe(reseed: boolean) {
     const q = reseed ? 'Replace everything with the seed profile?' : 'Delete ALL facts and messages?';
-    if (!confirm(q)) return;
+    if (!(await askConfirm(q))) return;
     await api.wipe(reseed);
     load();
   }
@@ -128,15 +138,16 @@ export default function Profile() {
       <section className="glass-card rounded-2xl p-5">
         <h1 className="text-lg font-semibold">What I know about you</h1>
         <p className="text-sm text-white/60 mt-1">
-          Everything stored or inferred, kept locally in SQLite. Edit any field or delete it. Tags show where a fact came from:
+          Everything stored or inferred{api.mode === 'server' ? ', kept locally in SQLite' : ', saved privately in your Claude account'}. Edit any field or delete it. Tags show where a fact came from:
           ai (inferred from a message), user (edited by you), seed (seed profile).
         </p>
         <div className="flex flex-wrap gap-2 mt-3">
-          <a className="btn-ghost flex items-center gap-1 text-sm" href={api.exportUrl} download="second-brain-export.json"><Download size={14} /> Export JSON</a>
+          <button className="btn-ghost flex items-center gap-1 text-sm" onClick={copyData}><Copy size={14} /> Copy all data</button>
           <button className="btn-danger text-sm" onClick={() => wipe(false)}>Delete everything</button>
           <button className="btn-ghost text-sm" onClick={() => wipe(true)}>Reset to seed profile</button>
-          <button className="btn-ghost text-sm" onClick={() => setShowPw(!showPw)}>Change password</button>
+          {api.mode === 'server' && <button className="btn-ghost text-sm" onClick={() => setShowPw(!showPw)}>Change password</button>}
         </div>
+        {copied && <p className="mt-2 text-sm text-white/70">{copied}</p>}
         {showPw && <PasswordForm />}
       </section>
       {Object.entries(data.categories).map(([cat, desc]) => {

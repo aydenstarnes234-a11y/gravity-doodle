@@ -76,12 +76,15 @@ export default function Dashboard() {
         <button className="btn-ghost" onClick={() => setDate(data.next)} aria-label="Next day"><ChevronRight size={18} /></button>
       </div>
 
-      {(brief.ai_error || brief.missing.length > 0) && (
+      {(brief.ai_error || brief.ai_status || brief.missing.length > 0) && (
         <div className="col-span-12 space-y-2 text-sm">
           {brief.ai_error && (
             <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-amber-300">
               AI part unavailable: {brief.ai_error} Showing the rule-based plan.
             </p>
+          )}
+          {brief.ai_status && (
+            <p className="rounded-xl border border-violet-400/30 bg-violet-400/10 px-4 py-2">{brief.ai_status}</p>
           )}
           {brief.missing.length > 0 && (
             <p className="rounded-xl border border-sky-400/30 bg-sky-400/10 px-4 py-2">To plan better, tell me: {brief.missing.join('; ')}.</p>

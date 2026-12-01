@@ -1,0 +1,234 @@
+{
+ "facts": [
+  {
+   "category": "schedule",
+   "data": {
+    "label": "School",
+    "kind": "school",
+    "days": [
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri"
+    ],
+    "start": "07:30",
+    "end": "12:45",
+    "location": "Richmond Hill High School",
+    "commute_minutes": 30,
+    "start_date": "2026-08-05",
+    "end_date": "2027-05-21"
+   }
+  },
+  {
+   "category": "schedule",
+   "data": {
+    "label": "Work",
+    "kind": "work",
+    "days": [
+     "tue"
+    ],
+    "start": "17:00",
+    "end": "22:45",
+    "location": "Uncle June's / T-Rex Barbecue, Savannah",
+    "commute_minutes": 30
+   }
+  },
+  {
+   "category": "schedule",
+   "data": {
+    "label": "Work",
+    "kind": "work",
+    "days": [
+     "fri",
+     "sat"
+    ],
+    "start": "16:00",
+    "end": "22:45",
+    "location": "Uncle June's / T-Rex Barbecue, Savannah",
+    "commute_minutes": 30
+   }
+  },
+  {
+   "category": "schedule",
+   "data": {
+    "label": "Work",
+    "kind": "work",
+    "days": [
+     "sun"
+    ],
+    "start": "15:00",
+    "end": "22:45",
+    "location": "Uncle June's / T-Rex Barbecue, Savannah",
+    "commute_minutes": 30
+   }
+  },
+  {
+   "category": "sleep",
+   "data": {
+    "wake": "06:15",
+    "bed": "23:45"
+   }
+  },
+  {
+   "category": "gym",
+   "data": {
+    "name": "YMCA",
+    "location": null,
+    "session_minutes": null,
+    "travel_minutes": null,
+    "alternate_gym": "HotWorx",
+    "soccer_minutes": 60
+   }
+  },
+  {
+   "category": "income",
+   "data": {
+    "amount": 494.0,
+    "period": "week",
+    "source": "Uncle June's / T-Rex Barbecue ($19/hr, ~26 hrs)"
+   }
+  },
+  {
+   "category": "expense",
+   "data": {
+    "name": "Car payment (gas not included)",
+    "amount": 215.85,
+    "period": "week",
+    "category": "transport"
+   }
+  },
+  {
+   "category": "goal",
+   "data": {
+    "area": "health",
+    "text": "Best version of myself in 90 days - health is the core",
+    "target": "90 days",
+    "workouts_per_week": null
+   }
+  },
+  {
+   "category": "goal",
+   "data": {
+    "area": "health",
+    "text": "Quit smoking",
+    "target": null,
+    "workouts_per_week": null
+   }
+  },
+  {
+   "category": "goal",
+   "data": {
+    "area": "money",
+    "text": "Best version of myself in 90 days - money is the core",
+    "target": "90 days; savings goal to set during onboarding",
+    "workouts_per_week": null
+   }
+  },
+  {
+   "category": "goal",
+   "data": {
+    "area": "money",
+    "text": "Stop spending money I don't need to spend",
+    "target": null,
+    "workouts_per_week": null
+   }
+  },
+  {
+   "category": "note",
+   "data": {
+    "text": "Age 18. Senior at Richmond Hill High School, Richmond Hill, GA (Bryan County School District, 2026-2027 calendar)."
+   }
+  },
+  {
+   "category": "note",
+   "data": {
+    "text": "Work: Uncle June's and T-Rex Barbecue in Savannah (owned by Reid Henninger), about 30 min away. $19/hr. Mondays only if given a shift."
+   }
+  },
+  {
+   "category": "note",
+   "data": {
+    "text": "1st semester ends 2026-12-18; 2nd semester begins 2027-01-05."
+   }
+  },
+  {
+   "category": "note",
+   "data": {
+    "text": "Memberships: YMCA, HotWorx (sauna and perks), Costco. I don't pay for HotWorx, YMCA or groceries."
+   }
+  }
+ ],
+ "no_school": [
+  {
+   "label": "Labor Day",
+   "start_date": "2026-09-07",
+   "end_date": "2026-09-07"
+  },
+  {
+   "label": "PL day",
+   "start_date": "2026-09-08",
+   "end_date": "2026-09-08"
+  },
+  {
+   "label": "Fall Break",
+   "start_date": "2026-10-09",
+   "end_date": "2026-10-12"
+  },
+  {
+   "label": "PL day",
+   "start_date": "2026-10-13",
+   "end_date": "2026-10-13"
+  },
+  {
+   "label": "Thanksgiving Break",
+   "start_date": "2026-11-23",
+   "end_date": "2026-11-27"
+  },
+  {
+   "label": "Winter Break",
+   "start_date": "2026-12-21",
+   "end_date": "2027-01-01"
+  },
+  {
+   "label": "In-service",
+   "start_date": "2027-01-04",
+   "end_date": "2027-01-04"
+  },
+  {
+   "label": "MLK Day",
+   "start_date": "2027-01-18",
+   "end_date": "2027-01-18"
+  },
+  {
+   "label": "Winter Break",
+   "start_date": "2027-02-12",
+   "end_date": "2027-02-15"
+  },
+  {
+   "label": "PL day",
+   "start_date": "2027-02-16",
+   "end_date": "2027-02-16"
+  },
+  {
+   "label": "PL day",
+   "start_date": "2027-03-17",
+   "end_date": "2027-03-17"
+  },
+  {
+   "label": "Spring Break",
+   "start_date": "2027-04-05",
+   "end_date": "2027-04-09"
+  },
+  {
+   "label": "In-service",
+   "start_date": "2027-05-24",
+   "end_date": "2027-05-25"
+  },
+  {
+   "label": "Memorial Day",
+   "start_date": "2027-05-31",
+   "end_date": "2027-05-31"
+  }
+ ]
+}

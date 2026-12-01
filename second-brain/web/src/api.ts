@@ -25,6 +25,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 }
 
 export const api = {
+  mode: 'server' as const,
   session: () => call<{ has_password: boolean; authenticated: boolean }>('GET', '/session'),
   setup: (password: string, confirm: string) => call<{ ok: true }>('POST', '/setup', { password, confirm }),
   login: (password: string) => call<{ ok: true }>('POST', '/login', { password }),
@@ -48,13 +49,8 @@ export const api = {
   chat: (text: string) => call<{ reply: string; changes: ChatChange[] }>('POST', '/chat', { text }),
   clearChat: () => call<{ ok: true }>('DELETE', '/chat'),
 
-  exportUrl: '/api/export',
+  exportData: () => call<unknown>('GET', '/export'),
   wipe: (reseed: boolean) => call<{ ok: true }>('POST', '/wipe', { reseed }),
 };
 
-/** $1,234.50 / -$12.00 / "-" for missing values. */
-export function money(v: number | null | undefined): string {
-  if (v == null) return '-';
-  const abs = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return v < 0 ? `-$${abs}` : `$${abs}`;
-}
+export { money } from './moneyfmt';

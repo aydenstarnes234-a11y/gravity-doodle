@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Bot, Loader2, Minus, Pencil, Plus, Send, Sparkles, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
+import { askConfirm } from '../confirm';
 import type { ChatChange, ChatTurn } from '../types';
 
 const SUGGESTIONS = [
@@ -63,7 +64,7 @@ export default function Assistant() {
   }
 
   async function clear() {
-    if (!confirm('Clear the chat history? (Your data stays as it is.)')) return;
+    if (!(await askConfirm('Clear the chat history? (Your data stays as it is.)'))) return;
     await api.clearChat();
     setTurns([]);
   }

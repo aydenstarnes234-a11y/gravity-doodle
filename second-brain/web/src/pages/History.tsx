@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { askConfirm } from '../confirm';
 import type { Message } from '../types';
 
 export default function History() {
@@ -13,7 +14,7 @@ export default function History() {
   }, []);
 
   async function remove(id: number, withFacts: boolean) {
-    if (withFacts && !confirm('Also delete facts learned from this message?')) return;
+    if (withFacts && !(await askConfirm('Also delete facts learned from this message?'))) return;
     await api.deleteMessage(id, withFacts);
     load();
   }

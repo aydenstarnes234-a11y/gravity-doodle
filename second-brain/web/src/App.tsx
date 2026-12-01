@@ -3,6 +3,7 @@ import { Brain, History as HistoryIcon, LayoutDashboard, Lock, UserRound } from 
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import Assistant from './components/Assistant';
+import { ConfirmHost } from './confirm';
 import { TooltipProvider } from './components/Tooltip';
 import Dashboard from './pages/Dashboard';
 import History from './pages/History';
@@ -63,7 +64,9 @@ export default function App() {
               <Icon size={15} className="relative" /> <span className="relative">{label}</span>
             </button>
           ))}
-          <button className="btn-ghost ml-2 flex items-center gap-1.5 text-sm" onClick={lock}><Lock size={14} /> Lock</button>
+          {api.mode === 'server' && (
+            <button className="btn-ghost ml-2 flex items-center gap-1.5 text-sm" onClick={lock}><Lock size={14} /> Lock</button>
+          )}
         </nav>
       </header>
       <main className="mx-auto max-w-[1240px] p-4 sm:p-5">
@@ -77,6 +80,7 @@ export default function App() {
         </AnimatePresence>
       </main>
       <Assistant />
+      <ConfirmHost />
     </TooltipProvider>
   );
 }

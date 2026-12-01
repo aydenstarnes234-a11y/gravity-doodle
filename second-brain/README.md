@@ -46,6 +46,19 @@ profile). Running it again replaces that block. To remove `ayden`, delete the li
 `# >>> second-brain ayden >>>` and `# <<< second-brain ayden <<<`. The background app's log is `~/.second-brain/server.log`.
 `ayden` starts the app with your terminal's environment, so keep `export ANTHROPIC_API_KEY=...` in your shell startup file.
 
+### As a Claude page (free with your Claude plan)
+
+The same dashboard also builds as a page that lives in your Claude account. No server and no API key:
+
+- The assistant, the quick-input box and the daily brief ask Claude **on your own Claude plan** (it counts toward
+  your plan's usage; the first time, Claude asks you to allow the page to use it).
+- Your data is saved in the page's Claude storage, readable and writable only by you, the owner, and it survives
+  reloads and updates.
+- Planning (schedule, school calendar, routine, budget) runs in the page: `web/src/engine/` is a TypeScript port of the
+  Python code, tested to give identical results (`web/src/engine/golden.json`, regenerated with `python scripts/make_golden.py`).
+
+Build it with `cd web && npm run build:artifact` (output in `web/dist-artifact/`); it's published from there.
+
 ### Hosted on Render (a link that works from any device)
 
 The repo includes a `Dockerfile` that builds the React dashboard and runs the app with gunicorn. On Render it runs as a
