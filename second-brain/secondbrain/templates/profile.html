@@ -3,11 +3,11 @@
 <div class="card">
   <h2>What I know about you</h2>
   <p class="muted small">Everything stored or inferred, all kept locally in SQLite. Edit any field and save, or delete it.
-  Tags show where each fact came from: <span class="tag">ai</span> inferred from a message, <span class="tag">user</span> edited by you, <span class="tag">seed</span> example data.</p>
+  Tags show where each fact came from: <span class="tag">ai</span> inferred from a message, <span class="tag">user</span> edited by you, <span class="tag">seed</span> loaded from the seed profile.</p>
   <div class="row">
     <a class="btn ghost" href="{{ url_for('export') }}">Export JSON</a>
     <form method="post" action="{{ url_for('wipe') }}" onsubmit="return confirm('Delete ALL facts and messages?')"><button class="danger">Delete everything</button></form>
-    <form method="post" action="{{ url_for('wipe') }}" onsubmit="return confirm('Replace everything with the example profile?')"><input type="hidden" name="reseed" value="1"><button class="ghost">Reset to example profile</button></form>
+    <form method="post" action="{{ url_for('wipe') }}" onsubmit="return confirm('Replace everything with the seed profile?')"><input type="hidden" name="reseed" value="1"><button class="ghost">Reset to seed profile</button></form>
   </div>
   <details style="margin-top:12px"><summary>Change password</summary>
     <form method="post" action="{{ url_for('auth.change_password') }}" class="row" style="margin-top:8px;align-items:end">

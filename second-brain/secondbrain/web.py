@@ -115,7 +115,7 @@ def create_app(db: DB | None = None, provider: AIProvider | None = None, auto_se
         db.wipe()
         if request.form.get("reseed") == "1":
             seed(db)
-            flash("Reset to the example profile.")
+            flash("Reset to the seed profile.")
         else:
             flash("Everything deleted. Start by telling me about your week.")
         return redirect(url_for("profile"))

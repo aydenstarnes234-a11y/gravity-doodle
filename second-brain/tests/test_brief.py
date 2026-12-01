@@ -4,7 +4,7 @@ from secondbrain.ai.fixture_provider import FixtureProvider
 from secondbrain.ai.base import NoProvider
 from secondbrain.brief import build_brief, check_meals
 from secondbrain.db import DB
-from secondbrain.seed import seed
+from tests.example_profile import seed
 
 TUE = date(2026, 12, 1)
 

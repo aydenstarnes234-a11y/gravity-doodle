@@ -153,11 +153,11 @@ def plan_day(p: Profile, d: date, week_plan: dict | None = None) -> dict:
     if first and first.start < b_start + 15:
         b_start = wake
     why = f"Eat within 30 min of waking so you have fuel before {first.label.lower()} at {fmt_12h(first.start)}." \
-        if first else "Eat within 30 min of waking to steady energy and cut mid-morning snacking."
+        if first and first.start - b_start <= 180 else "Eat within 30 min of waking to steady energy and cut mid-morning snacking."
     place(b_start, b_start + 15, kind="meal", slot="breakfast", label="Breakfast", reason=why)
 
     # Workout
-    workout = None
+    workout = active = None
     planned = week_plan["planned"].get(d.isoformat())
     if planned:
         s, e = parse_time(planned[0]), parse_time(planned[1])
@@ -172,17 +172,22 @@ def plan_day(p: Profile, d: date, week_plan: dict | None = None) -> dict:
                   f"{week_plan['note'][0].lower() + week_plan['note'][1:]}")
         t = p.travel_minutes
         alt = (p.gym or {}).get("alternate_gym")
-        if alt and sorted(week_plan["planned"]).index(d.isoformat()) % 2 == 1:
+        # alternate across the week, counted from Monday's plan so the rotation is the same whichever day you look
+        monday_plan = sorted(plan_week_workouts(p, week_start(d))["planned"]) if alt else []
+        n = monday_plan.index(d.isoformat()) if d.isoformat() in monday_plan else \
+            week_plan["done"] + sorted(week_plan["planned"]).index(d.isoformat())
+        if alt and n % 2 == 1:
             gym = alt  # alternate sessions: main gym for strength, the other for a lower-impact/sauna day
             reason = f"Alternating with {(p.gym or {}).get('name')}: lower-impact session and sauna for recovery. " + reason
         elif alt:
             reason = f"Strength day at {gym} (next session is at {alt}). " + reason
         if p.soccer_minutes and e - s >= p.soccer_minutes + p.session_minutes + 2 * t:
-            place(s, s + p.soccer_minutes, kind="workout", label="Soccer",
-                  reason="Cardio you enjoy, first while you're fresh - then straight to the gym.")
+            active = place(s, s + p.soccer_minutes, kind="workout", label="Soccer",
+                           reason="Cardio you enjoy, first while you're fresh - then straight to the gym.")
             s += p.soccer_minutes
         workout = place(s, e, kind="workout", label=f"Workout at {gym} (train {fmt_12h(s + t)}-{fmt_12h(e - t)})",
                         reason=reason)
+        active = active or workout
 
     # Lunch
     covering = _covering(blocks, 12 * 60)
@@ -194,12 +199,17 @@ def plan_day(p: Profile, d: date, week_plan: dict | None = None) -> dict:
         place(12 * 60, 12 * 60 + 30, kind="meal", slot="lunch", label="Lunch (packed)",
               reason=f"You're at {covering.label.lower()} then - pack it the night before so you don't buy food.")
     else:
-        gaps = free_gaps(blocks, 11 * 60, 14 * 60, 30, taken)
+        gaps = free_gaps(blocks, 10 * 60 + 30, 14 * 60, 30, taken)
+        # if training follows, finish eating at least an hour before it starts (when there's room)
+        early = [(a, min(b, active.start - 60)) for a, b in gaps if active and min(b, active.start - 60) - a >= 30]
+        if early:
+            gaps = early
         if gaps:
             s = min((max(g[0], min(12 * 60, g[1] - 30)) for g in gaps), key=lambda x: abs(x - 12 * 60))
             reason = "Midday meal keeps you from overeating at dinner."
-            if workout and workout.start >= s + 30:
-                reason = f"Fuel up 1-3 hours before your {fmt_12h(workout.start)} workout."
+            if active and active.start >= s + 30:
+                what = "soccer" if active.label == "Soccer" else "your workout"
+                reason = f"Fuel up 1-3 hours before {what} at {fmt_12h(active.start)}."
             place(s, s + 30, kind="meal", slot="lunch", label="Lunch", reason=reason)
 
     # Dinner

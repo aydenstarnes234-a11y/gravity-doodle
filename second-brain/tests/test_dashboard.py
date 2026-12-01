@@ -5,7 +5,7 @@ from secondbrain.dashboard import daily_spending, kpis, week_schedule
 from secondbrain.db import DB
 from secondbrain.profile import Profile
 from secondbrain.routine import plan_week_workouts
-from secondbrain.seed import seed
+from tests.example_profile import seed
 
 TUE = date(2026, 12, 1)
 
