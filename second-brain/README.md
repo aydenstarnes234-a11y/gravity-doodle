@@ -22,9 +22,21 @@ python -m secondbrain                    # open http://127.0.0.1:5000
 **First visit:** you're asked to create a password (8+ characters). After that, every page needs it.
 Click **Lock** (top right) to sign out; sessions otherwise last 7 days.
 
-On first run the app also loads an **example profile** (a student with school, two evening shifts, a gym, a budget
-and food preferences) so everything works immediately. Replace it by talking to the app, or go to
-**What I know > Delete everything** to start blank.
+On first run the app loads the **seed profile** in `secondbrain/seed.py`, so it plans your real week immediately:
+
+- School at Richmond Hill High, Mon-Fri 7:30-12:45, 30 min drive each way (leave at 7:00), Aug 5, 2026 - May 21, 2027,
+  plus every no-school day on the 2026-2027 Bryan County calendar
+- Shifts at Uncle June's / T-Rex Barbecue in Savannah: Tue 5pm, Fri and Sat 4pm, Sun 3pm until close
+  (stored as 10:45pm), 30 min drive each way, so you're home at 11:15pm. Mondays are off unless you say you got a shift.
+- Wake 6:15am, lights out 11:45pm (wind-down starts when you get home)
+- YMCA alternating with HotWorx, with 60 min of soccer before the gym when there's time
+- Income about $494/week ($19/hr x ~26 hrs, before taxes; an estimate), car payment $215.85/week (gas not included)
+- Goals: best version of yourself in 90 days (health and money), quit smoking, stop spending money you don't need to
+
+Still to tell it: your savings goal, the foods you like, and your actual hours or paychecks.
+
+**Already ran the app before?** The seed only loads into an empty database. Go to
+**What I know > Reset to seed profile** (replaces all facts and messages; your password is kept).
 
 ### Password
 
@@ -83,6 +95,8 @@ Type or paste into the box at the top of the **Dashboard** like you'd text a fri
 - `I skipped the gym today and ordered food.` (logged as progress; it asks roughly what the food cost)
 - `I don't work Thursdays anymore.` (the old fact is replaced, not duplicated)
 - `I usually wake up at 6:30 and want to be asleep by 10:30.`
+- `I got a shift Monday 5 to close.` / `No school Friday.` / `It's a 40 minute drive to work now.`
+- `I want to save $100 a week.` (sets the savings goal the brief keeps asking for)
 - `I want to work out 4 times a week and have $1,000 saved by March.`
 
 Under the box you'll see what it understood: green **+** for facts added, grey **-** for facts removed,
@@ -110,13 +124,16 @@ Only two kinds of request ever leave your machine, both to Anthropic's API:
 Not sent: your earlier messages, older logs.
 
 **2. When the daily brief is generated** (once for each day you view, again whenever your profile changes, and when you click Regenerate):
-- the date and that day's computed timeline: start/end time, kind and label of each block (e.g. "Work", "School")
+- the date and that day's computed timeline: start/end time, kind and label of each block
+  (e.g. "Work", "School", "Drive to work", "Soccer", "Workout at YMCA")
 - open time gaps and a one-line workout status ("1 of 4 workouts done this week")
 - goals (area, text, target), liked and disliked foods, max cooking minutes, daily food budget
 - budget numbers (monthly income, fixed costs, savings goal, free cash, weekly allowance, spent and left this week) and budget warnings
 - the last 7 days of logs (date, type, description, amount)
 
-Not sent with the brief: locations, workplace, gym name, income source names, expense names, notes, or any message text.
+Not sent with the brief: locations, workplace and school names, income source and expense names, notes
+(age, employer, owner's name, memberships), or any message text. The gym name does go out as part of a workout's
+timeline label.
 
 Nothing is sent when you open the profile or history pages, edit, delete, export, or sign in. Your password never leaves your computer.
 The exact payload builders are `build_user_payload` in `secondbrain/extract.py` and `_brief_payload` in `secondbrain/brief.py`.
@@ -133,9 +150,13 @@ facts -> schedule/routine/budget engines (deterministic, no AI) -> timeline, gap
   register it in `get_provider()`.
 - `schedule.py` parses times and days, detects overlaps and computes free gaps.
 - `routine.py` places workouts on roomy, non-adjacent days (default 4/week, or your goal) and puts meals and wind-down
-  around your blocks. It re-plans from current facts every time, so a new shift or a skipped workout moves the plan.
+  around your blocks. It plans each real date: school is skipped on no-school days and outside the school year, and
+  drive time before and after school and work counts as busy. With soccer time set, a workout is soccer then the gym
+  (or just the gym if the gap is too short); with a second gym set, sessions alternate between the two gyms.
+  It re-plans from current facts every time, so a new shift or a skipped workout moves the plan.
 - `budget.py` converts everything to monthly and weekly amounts, tracks this week's spending, and flags overspending.
 - Defaults until you say otherwise: wake 07:00, bed 23:00, 60-minute sessions with 15 minutes travel each way, 30 minutes to cook.
+  (The seed profile sets wake/bed; gym session and travel time still use the defaults.)
 
 ## Tests
 
@@ -143,7 +164,7 @@ facts -> schedule/routine/budget engines (deterministic, no AI) -> timeline, gap
 python -m pytest
 ```
 
-Covers schedule parsing and conflicts, budget math, plan adjustment (new shift, skipped or completed workouts, sleep changes),
+Covers the seed profile (school calendar, shift days, drive time, soccer + gym split), schedule parsing and conflicts, budget math, plan adjustment (new shift, skipped or completed workouts, sleep changes),
 extraction from 8 sample messages using fixed model outputs in `tests/fixtures/extraction/`, the brief (disliked-food filter,
 caching, minimal payload), the dashboard numbers, the password gate (setup, login, lockout, change, reset), and the web flows.
 No test calls the network.

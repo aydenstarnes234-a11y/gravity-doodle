@@ -31,7 +31,7 @@ def test_pages_render_with_seed():
         r = c.get(path)
         assert r.status_code == 200, path
     assert b"Save $10." in c.get("/").data
-    assert b"Downtown Fitness" in c.get("/profile").data
+    assert b"YMCA" in c.get("/profile").data
     page = c.get("/").data
     assert b"This week" in page and b"Spending this week" in page and b"Workouts this week" in page
 

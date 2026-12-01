@@ -1,36 +1,69 @@
-"""Example profile so the app runs immediately. Replace it by talking to the app or via Profile > Wipe."""
+"""Seed profile: loaded when the database is empty (or via What I know > Reset to seed profile).
+
+Values marked "default" were not given and can be corrected in the app.
+"""
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 
 from .db import DB
 
+WORK = "Uncle June's / T-Rex Barbecue, Savannah"
+
+# Bryan County Schools 2026-2027: days with no school
+NO_SCHOOL = [
+    ("Labor Day", "2026-09-07", "2026-09-07"),
+    ("PL day", "2026-09-08", "2026-09-08"),
+    ("Fall Break", "2026-10-09", "2026-10-12"),
+    ("PL day", "2026-10-13", "2026-10-13"),
+    ("Thanksgiving Break", "2026-11-23", "2026-11-27"),
+    ("Winter Break", "2026-12-21", "2027-01-01"),
+    ("In-service", "2027-01-04", "2027-01-04"),
+    ("MLK Day", "2027-01-18", "2027-01-18"),
+    ("Winter Break", "2027-02-12", "2027-02-15"),
+    ("PL day", "2027-02-16", "2027-02-16"),
+    ("PL day", "2027-03-17", "2027-03-17"),
+    ("Spring Break", "2027-04-05", "2027-04-09"),
+    ("In-service", "2027-05-24", "2027-05-25"),
+    ("Memorial Day", "2027-05-31", "2027-05-31"),
+]
+
 SEED_FACTS = [
-    ("schedule", {"label": "School", "kind": "school", "days": ["mon", "tue", "wed", "thu", "fri"], "start": "08:00", "end": "14:45", "location": None}),
-    ("schedule", {"label": "Work", "kind": "work", "days": ["tue", "thu"], "start": "17:00", "end": "22:00", "location": "Corner Market"}),
-    ("schedule", {"label": "Free time", "kind": "free", "days": ["sat", "sun"], "start": "12:00", "end": None, "location": None}),
-    ("sleep", {"wake": "07:00", "bed": "23:00"}),
-    ("gym", {"name": "Downtown Fitness", "location": None, "session_minutes": 60, "travel_minutes": 15}),
-    ("income", {"amount": 250.0, "period": "week", "source": "Corner Market job"}),
-    ("expense", {"name": "Phone", "amount": 45.0, "period": "month", "category": "bills"}),
-    ("expense", {"name": "Car insurance", "amount": 120.0, "period": "month", "category": "transport"}),
-    ("expense", {"name": "Gym membership", "amount": 25.0, "period": "month", "category": "health"}),
-    ("savings_goal", {"amount": 300.0, "period": "month"}),
-    ("food", {"item": "chicken", "sentiment": "like"}),
-    ("food", {"item": "rice", "sentiment": "like"}),
-    ("food", {"item": "eggs", "sentiment": "like"}),
-    ("food", {"item": "spicy food", "sentiment": "like"}),
-    ("food", {"item": "mushrooms", "sentiment": "dislike"}),
-    ("cooking", {"max_minutes": 20, "food_budget_per_week": 60.0}),
-    ("goal", {"area": "health", "text": "Build muscle and get lean", "target": "Lift 4x/week for 12 weeks", "workouts_per_week": 4}),
-    ("goal", {"area": "money", "text": "Build an emergency fund", "target": "$1,000 saved in 90 days", "workouts_per_week": None}),
+    # School: leave home at 7:00 (30 min drive), class 7:30-12:45, first to last day of the school year
+    ("schedule", {"label": "School", "kind": "school", "days": ["mon", "tue", "wed", "thu", "fri"],
+                  "start": "07:30", "end": "12:45", "location": "Richmond Hill High School",
+                  "commute_minutes": 30, "start_date": "2026-08-05", "end_date": "2027-05-21"}),
+    # Shifts: "close" = service ends; out by ~10:30-10:45, home ~11:15 after the 30 min drive.
+    # Monday is off unless a shift is given.
+    ("schedule", {"label": "Work", "kind": "work", "days": ["tue"], "start": "17:00", "end": "22:45",
+                  "location": WORK, "commute_minutes": 30}),
+    ("schedule", {"label": "Work", "kind": "work", "days": ["fri", "sat"], "start": "16:00", "end": "22:45",
+                  "location": WORK, "commute_minutes": 30}),
+    ("schedule", {"label": "Work", "kind": "work", "days": ["sun"], "start": "15:00", "end": "22:45",
+                  "location": WORK, "commute_minutes": 30}),
+    # Up at 6:15 to leave at 7:00; home ~11:15 most nights -> wind down, lights out 11:45
+    ("sleep", {"wake": "06:15", "bed": "23:45"}),
+    # Gym time alternates YMCA / HotWorx; soccer goes before the gym when there's time (60 min: default)
+    ("gym", {"name": "YMCA", "location": None, "session_minutes": None, "travel_minutes": None,
+             "alternate_gym": "HotWorx", "soccer_minutes": 60}),
+    # $19/hr x ~26 hrs (Tue 5.5, Fri 6.5, Sat 6.5, Sun 7.5 to ~10:30) = $494/week before taxes (estimate)
+    ("income", {"amount": 494.0, "period": "week", "source": "Uncle June's / T-Rex Barbecue ($19/hr, ~26 hrs)"}),
+    ("expense", {"name": "Car payment (gas not included)", "amount": 215.85, "period": "week", "category": "transport"}),
+    ("goal", {"area": "health", "text": "Best version of myself in 90 days - health is the core",
+              "target": "90 days", "workouts_per_week": None}),
+    ("goal", {"area": "health", "text": "Quit smoking", "target": None, "workouts_per_week": None}),
+    ("goal", {"area": "money", "text": "Best version of myself in 90 days - money is the core",
+              "target": "90 days; savings goal to set during onboarding", "workouts_per_week": None}),
+    ("goal", {"area": "money", "text": "Stop spending money I don't need to spend", "target": None, "workouts_per_week": None}),
+    ("note", {"text": "Age 18. Senior at Richmond Hill High School, Richmond Hill, GA (Bryan County School District, 2026-2027 calendar)."}),
+    ("note", {"text": "Work: Uncle June's and T-Rex Barbecue in Savannah (owned by Reid Henninger), about 30 min away. $19/hr. Mondays only if given a shift."}),
+    ("note", {"text": "1st semester ends 2026-12-18; 2nd semester begins 2027-01-05."}),
+    ("note", {"text": "Memberships: YMCA, HotWorx (sauna and perks), Costco. I don't pay for HotWorx, YMCA or groceries."}),
 ]
 
 
 def seed(db: DB, today: date | None = None) -> None:
-    today = today or date.today()
     for category, data in SEED_FACTS:
         db.add_fact(category, data, origin="seed")
-    y = (today - timedelta(days=1)).isoformat()
-    db.add_fact("log", {"type": "workout_skipped", "date": y, "description": "Skipped the gym", "amount": None, "category": None}, origin="seed")
-    db.add_fact("log", {"type": "spend", "date": y, "description": "Ordered food", "amount": 18.5, "category": "takeout"}, origin="seed")
+    for label, start, end in NO_SCHOOL:
+        db.add_fact("no_school", {"label": label, "start_date": start, "end_date": end}, origin="seed")
