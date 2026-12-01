@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card">
+  <h2>Message history</h2>
+  <p class="muted small">Every message you've sent and exactly what was learned from it. Deleting a message keeps the facts unless you choose "with facts".</p>
+</div>
+{% for m in messages %}
+<div class="card" id="msg-{{ m.id }}">
+  <div class="muted small">#{{ m.id }} - {{ m.created_at.replace('T',' ') }}</div>
+  <p style="white-space:pre-wrap">{{ m.text }}</p>
+  <div class="reply small">{{ m.reply }}{% if m.follow_up %} <span class="warn">Asked: {{ m.follow_up }}</span>{% endif %}</div>
+  <div class="small" style="margin-top:6px">
+    {% for a in m.result.added %}<div class="good">+ #{{ a.id }} {{ a.category }}: {{ a.summary }}</div>{% endfor %}
+    {% for a in m.result.removed %}<div class="muted">- #{{ a.id }} {{ a.category }}: {{ a.summary }}</div>{% endfor %}
+    {% for a in m.result.unchanged %}<div class="muted">= {{ a.category }}: {{ a.summary }} (already known)</div>{% endfor %}
+    {% for a in m.result.rejected %}<div class="bad">x {{ a.category }}: {{ a.error }}</div>{% endfor %}
+    {% if m.result.error %}<div class="bad">AI error: {{ m.result.error }}</div>{% endif %}
+  </div>
+  <div class="row" style="margin-top:8px">
+    <form method="post" action="{{ url_for('delete_message', mid=m.id) }}"><button class="ghost small">Delete message</button></form>
+    <form method="post" action="{{ url_for('delete_message', mid=m.id) }}" onsubmit="return confirm('Also delete facts learned from this message?')"><input type="hidden" name="with_facts" value="1"><button class="danger small">Delete with facts</button></form>
+  </div>
+</div>
+{% else %}<div class="card muted">No messages yet.</div>{% endfor %}
+{% endblock %}

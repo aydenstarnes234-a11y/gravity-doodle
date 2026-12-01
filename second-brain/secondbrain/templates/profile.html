@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card">
+  <h2>What I know about you</h2>
+  <p class="muted small">Everything stored or inferred, all kept locally in SQLite. Edit any field and save, or delete it.
+  Tags show where each fact came from: <span class="tag">ai</span> inferred from a message, <span class="tag">user</span> edited by you, <span class="tag">seed</span> example data.</p>
+  <div class="row">
+    <a class="btn ghost" href="{{ url_for('export') }}">Export JSON</a>
+    <form method="post" action="{{ url_for('wipe') }}" onsubmit="return confirm('Delete ALL facts and messages?')"><button class="danger">Delete everything</button></form>
+    <form method="post" action="{{ url_for('wipe') }}" onsubmit="return confirm('Replace everything with the example profile?')"><input type="hidden" name="reseed" value="1"><button class="ghost">Reset to example profile</button></form>
+  </div>
+</div>
+{% for cat, desc in categories.items() %}
+<div class="card">
+  <h2>{{ cat.replace('_',' ')|title }} <span class="muted small">{{ desc }}</span></h2>
+  {% for f in groups[cat] %}
+  <div class="fact" id="fact-{{ f.id }}">
+    <div class="row" style="justify-content:space-between">
+      <div>{{ f.summary }} <span class="tag">{{ f.origin }}</span>{% if f.source_message_id %}<a class="tag" href="{{ url_for('history') }}#msg-{{ f.source_message_id }}">from message #{{ f.source_message_id }}</a>{% endif %}</div>
+      <form method="post" action="{{ url_for('delete_fact', fid=f.id) }}"><button class="danger small">Delete</button></form>
+    </div>
+    <details><summary>Edit</summary>
+      <form class="edit" method="post" action="{{ url_for('edit_fact', fid=f.id) }}">
+        {% for k, v in f.fields.items() %}
+          <div><label>{{ k }}</label><input name="f_{{ k }}" value="{{ v }}"></div>
+        {% endfor %}
+        <div style="align-self:end"><button>Save</button></div>
+      </form>
+    </details>
+  </div>
+  {% else %}<div class="muted small">Nothing yet - just mention it in a message.</div>{% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

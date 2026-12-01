@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card">
+  <form method="post" action="{{ url_for('tell') }}">
+    <textarea name="text" placeholder="Tell me anything: &quot;I work Tue/Thu 5-10pm&quot;, &quot;rent is $600&quot;, &quot;skipped the gym and ordered food&quot;, or paste notes..." autofocus></textarea>
+    <div class="row" style="margin-top:8px">
+      <button type="submit">Tell it</button>
+      <span class="muted small">AI: {{ provider }}{% if provider == 'none' %} - set ANTHROPIC_API_KEY to enable understanding messages{% endif %}</span>
+    </div>
+  </form>
+  {% if last %}
+  <div class="reply" style="margin-top:14px">
+    <div class="muted small">You: "{{ last.text[:160] }}{% if last.text|length > 160 %}...{% endif %}"</div>
+    <div>{{ last.reply or "Processing..." }}</div>
+    {% if last.follow_up %}<div class="warn"><b>Quick question:</b> {{ last.follow_up }}</div>{% endif %}
+    {% set r = last.result %}
+    {% if r.added or r.removed or r.rejected %}
+    <div class="small" style="margin-top:6px">
+      {% for a in r.added %}<div class="good">+ {{ a.category }}: {{ a.summary }}</div>{% endfor %}
+      {% for a in r.removed %}<div class="muted">- {{ a.category }}: {{ a.summary }}</div>{% endfor %}
+      {% for a in r.rejected %}<div class="bad">x {{ a.category }}: {{ a.error }}</div>{% endfor %}
+      <a href="{{ url_for('profile') }}">Review or correct</a>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="row" style="justify-content:space-between;margin-bottom:8px">
+  <a class="btn ghost" href="{{ url_for('index', date=prev.isoformat()) }}">&larr;</a>
+  <div><b>{{ brief.weekday }}, {{ brief.date }}</b>{% if day != today %} <a class="small" href="{{ url_for('index') }}">back to today</a>{% endif %}</div>
+  <a class="btn ghost" href="{{ url_for('index', date=next.isoformat()) }}">&rarr;</a>
+</div>
+
+{% if brief.ai_error %}<div class="flash warn">AI part unavailable: {{ brief.ai_error }} Showing the rule-based brief.</div>{% endif %}
+{% if brief.missing %}<div class="flash">To plan better, tell me: {{ brief.missing|join('; ') }}.</div>{% endif %}
+
+<div class="card">
+  <h2>Daily brief</h2>
+  {% if brief.headline %}<p>{{ brief.headline }}</p>{% endif %}
+  <h3>Priorities</h3>
+  <ol>{% for p in brief.priorities %}<li>{{ p }}</li>{% endfor %}</ol>
+  {% if brief.today_conflicts %}<h3 class="bad">Conflicts</h3><ul>{% for c in brief.today_conflicts %}<li class="bad">{{ c }}</li>{% endfor %}</ul>{% endif %}
+  <h3>Money move</h3>
+  <p>{{ brief.money_move }}</p>
+  <form method="post" action="{{ url_for('regenerate', date=brief.date) }}"><button class="ghost small">Regenerate brief</button></form>
+</div>
+
+<div class="card">
+  <h2>Timeline <span class="muted small">wake {{ brief.plan.wake }} / bed {{ brief.plan.bed }}</span></h2>
+  <table>
+  {% for i in brief.plan["items"] %}
+    <tr class="k-{{ i.kind }}">
+      <td class="time">{{ i.start }}-{{ i.end }}</td>
+      <td>
+        {{ i.label }}<span class="tag">{{ i.kind.replace('_',' ') }}</span>
+        {% if i.meal %}
+          <div><b>{{ i.meal.name }}</b> <span class="muted small">{{ i.meal.minutes }} min, ~{{ i.meal.est_cost|money }}</span></div>
+          <details><summary>Recipe</summary>
+            <div class="small">Ingredients: {{ i.meal.ingredients|join(', ') }}</div>
+            <ol class="small">{% for s in i.meal.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+            <div class="reason">{{ i.meal.why }}</div>
+          </details>
+        {% endif %}
+        {% if i.reason %}<div class="reason">Why: {{ i.reason }}</div>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </table>
+  {% if brief.meal_warnings %}<div class="small warn">{{ brief.meal_warnings|join(' ') }}</div>{% endif %}
+  <h3>Open time</h3>
+  <div>{% for g in brief.plan.open_gaps %}<span class="tag">{{ g[0] }}-{{ g[1] }}</span>{% else %}<span class="muted">None - packed day.</span>{% endfor %}</div>
+</div>
+
+<div class="card">
+  <h2>Money</h2>
+  {% set m = brief.money %}
+  <div class="grid">
+    <div class="stat"><span class="muted small">Income / month</span><b>{{ m.monthly_income|money }}</b></div>
+    <div class="stat"><span class="muted small">Fixed costs / month</span><b>{{ m.monthly_fixed|money }}</b></div>
+    <div class="stat"><span class="muted small">Savings goal / month</span><b>{{ m.monthly_savings_goal|money }}</b></div>
+    <div class="stat"><span class="muted small">Spending allowance / week</span><b>{{ m.weekly_allowance|money }}</b></div>
+    <div class="stat"><span class="muted small">Spent this week</span><b class="{{ 'bad' if m.week_spent > m.weekly_allowance else ('warn' if m.week_spent > m.pace_limit else '') }}">{{ m.week_spent|money }}</b></div>
+    <div class="stat"><span class="muted small">Left this week</span><b>{{ m.week_remaining|money }}</b></div>
+  </div>
+  {% for f in m.flags %}<div class="warn small" style="margin-top:6px">! {{ f }}</div>{% endfor %}
+</div>
+
+<div class="card">
+  <h2>Progress</h2>
+  <p>{{ brief.progress.workouts }}</p>
+  {% if brief.plan.week.planned %}<div class="small muted">Workouts planned: {% for d, t in brief.plan.week.planned.items() %}<span class="tag">{{ d|dow }} {{ t[0] }}</span>{% endfor %}</div>{% endif %}
+  {% for label, logs in [("Yesterday", brief.progress.yesterday), ("Today", brief.progress.today)] %}
+    {% if logs %}<h3>{{ label }}</h3><ul>{% for l in logs %}<li>{{ l.type.replace('_',' ') }}: {{ l.description }}{% if l.amount is not none %} ({{ l.amount|money }}){% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% endfor %}
+  {% if brief.conflicts %}<h3>Schedule conflicts this week</h3><ul>{% for c in brief.conflicts %}<li class="bad small">{{ c }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% endblock %}
