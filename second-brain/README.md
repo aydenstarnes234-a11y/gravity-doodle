@@ -83,7 +83,7 @@ Only two kinds of request ever leave your machine, both to Anthropic's API:
 
 Not sent: your earlier messages, older logs.
 
-**2. When the daily brief is generated** (at most once per day, plus again whenever your profile changes or you click Regenerate):
+**2. When the daily brief is generated** (once for each day you view, again whenever your profile changes, and when you click Regenerate):
 - the date and that day's computed timeline: start/end time, kind and label of each block (e.g. "Work", "School")
 - open time gaps and a one-line workout status ("1 of 4 workouts done this week")
 - goals (area, text, target), liked and disliked foods, max cooking minutes, daily food budget
