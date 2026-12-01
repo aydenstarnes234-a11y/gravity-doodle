@@ -83,7 +83,7 @@ One page shows:
 - **Today's priorities and money move.**
 - **Today's plan:** the timeline with meals (tap Recipe), workout and wind-down, each with its reason, and your open time.
 - **Spending this week:** a bar per day against your daily budget line. Days over budget turn red.
-- Use the arrows to look at any other day. Light and dark mode follow your system setting.
+- Use the arrows to look at any other day. The look is a dark "glass" theme: frosted cards, gradient icon badges, and headline cards that lift when you hover them.
 
 ## How to add information
 

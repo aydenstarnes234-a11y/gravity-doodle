@@ -11,14 +11,23 @@
   .datebar .title { font-size:20px; font-weight:600; }
   .headline { color:var(--muted); margin-top:2px; }
 
-  /* stat tiles */
-  .tile .label { font-size:13px; color:var(--muted); }
-  .tile .value { font-size:28px; font-weight:600; margin:2px 0 6px; }
-  .tile .value small { font-size:14px; font-weight:400; color:var(--muted); }
-  .meter { height:8px; border-radius:4px; background:var(--accent-track); overflow:hidden; }
-  .meter > span { display:block; height:100%; border-radius:4px; background:var(--accent); }
+  /* stats cards (glass, lift on hover) */
+  .stat-card { transition:transform .2s ease, background .2s ease, box-shadow .2s ease; }
+  .stat-card:hover { transform:translateY(-5px); background:var(--card-hover); box-shadow:0 14px 40px rgba(0,0,0,.35); }
+  @media (prefers-reduced-motion: reduce) { .stat-card, .stat-card:hover { transition:none; transform:none; } }
+  .stat-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .stat-card .label { font-size:14px; color:var(--muted); }
+  .stat-card .value { font-size:26px; font-weight:700; margin:2px 0 4px; }
+  .stat-card .value small { font-size:14px; font-weight:400; color:var(--muted); }
+  .change { display:flex; align-items:center; gap:4px; font-size:13px; }
+  .change.up { color:var(--good-text); } .change.down { color:var(--critical); } .change.flat { color:var(--muted); } .change.warn { color:var(--warn-text); }
+  .badge { flex:none; width:52px; height:52px; border-radius:14px; display:grid; place-items:center; color:#fff;
+           box-shadow:0 8px 20px rgba(0,0,0,.3); }
+  .g-emerald { background:linear-gradient(135deg,#10b981,#0d9488); } .g-blue { background:linear-gradient(135deg,#3b82f6,#6366f1); }
+  .g-violet { background:linear-gradient(135deg,#8b5cf6,#d946ef); } .g-amber { background:linear-gradient(135deg,#f59e0b,#ea580c); }
+  .meter { height:6px; border-radius:3px; background:var(--accent-track); overflow:hidden; margin-top:12px; }
+  .meter > span { display:block; height:100%; border-radius:3px; background:var(--accent); }
   .meter.lvl-warning > span { background:var(--warning); } .meter.lvl-critical > span { background:var(--critical); }
-  .status { font-size:13px; margin-top:6px; }
 
   /* week chart */
   .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-bottom:10px; }
@@ -32,7 +41,7 @@
   .gl { position:absolute; top:0; bottom:0; width:1px; background:var(--grid); }
   .seg { position:absolute; top:3px; bottom:3px; border-radius:4px; font-size:11px; line-height:22px; padding:0 6px;
          overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:default; outline:none; }
-  .seg:hover, .seg:focus-visible { filter:brightness(1.08); box-shadow:0 0 0 2px var(--card), 0 0 0 3px var(--ink); }
+  .seg:hover, .seg:focus-visible { filter:brightness(1.08); box-shadow:0 0 0 2px var(--surface), 0 0 0 3px var(--ink); }
   .s-school { background:var(--s-school); color:#fff; } .s-work { background:var(--s-work); color:#191919; }
   .s-workout { background:var(--s-workout); color:#191919; } .s-other { background:var(--s-other); color:#191919; }
   .s-commute { background:var(--s-commute); color:var(--ink); }
@@ -48,7 +57,7 @@
   .bar-col:hover .bar, .bar-col:focus-visible .bar { filter:brightness(1.12); }
   .bar-col .v { position:absolute; font-size:11px; color:var(--ink); transform:translateY(-16px); white-space:nowrap; }
   .limit { position:absolute; left:0; right:0; border-top:1.5px dashed var(--muted); pointer-events:none; }
-  .limit span { position:absolute; right:0; top:-17px; font-size:11px; color:var(--muted); background:var(--card); padding:0 3px; }
+  .limit span { position:absolute; right:0; top:-17px; font-size:11px; color:var(--muted); background:var(--surface); padding:0 4px; border-radius:4px; }
   .bar-days { display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; font-size:12px; color:var(--muted); text-align:center; margin-top:4px; }
   .bar-days .today { color:var(--ink); font-weight:600; }
 
@@ -56,7 +65,7 @@
   .tl .k-school i { background:var(--s-school); } .tl .k-work i { background:var(--s-work); } .tl .k-workout i { background:var(--s-workout); }
   .tl .k-commitment i, .tl .k-other i { background:var(--s-other); } .tl .k-commute i { background:var(--s-commute); }
 
-  #tip { position:fixed; z-index:20; pointer-events:none; background:var(--card); color:var(--ink); border:1px solid var(--line);
+  #tip { position:fixed; z-index:20; pointer-events:none; background:var(--surface); color:var(--ink); border:1px solid var(--line);
          border-radius:8px; padding:6px 10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.15); display:none; max-width:240px; }
   #tip b { display:block; font-size:14px; }
 {% endblock %}
@@ -97,30 +106,67 @@
     {% if brief.missing %}<div class="flash small" style="margin:12px 0 0">To plan better, tell me: {{ brief.missing|join('; ') }}.</div>{% endif %}
   </div>
 
-  <!-- KPI row -->
-  <div class="card c3 tile">
-    <div class="label">Spent this week</div>
-    <div class="value">{{ k.spent|money }} <small>of {{ k.allowance|money }}</small></div>
+  <!-- KPI row: stats cards -->
+  {% macro icon(name) -%}
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    {%- if name == 'bag' %}<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+    {%- elif name == 'activity' %}<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+    {%- elif name == 'dollar' %}<line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+    {%- elif name == 'wallet' %}<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+    {%- elif name == 'up' %}<path d="M7 7h10v10"/><path d="M7 17 17 7"/>
+    {%- elif name == 'down' %}<path d="m7 7 10 10"/><path d="M17 7v10H7"/>
+    {%- elif name == 'check' %}<path d="M20 6 9 17l-5-5"/>
+    {%- elif name == 'alert' %}<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+    {%- endif %}
+  </svg>
+  {%- endmacro %}
+  {% macro small_icon(name) %}<span style="display:inline-flex;width:16px;height:16px">{{ icon(name)|replace('width="24" height="24"', 'width="16" height="16"') }}</span>{% endmacro %}
+
+  <div class="card c3 stat-card">
+    <div class="stat-row">
+      <div>
+        <div class="label">Spent this week</div>
+        <div class="value">{{ k.spent|money }} <small>/ {{ k.allowance|money }}</small></div>
+        {% if k.spend_level == 'critical' %}<div class="change down">{{ small_icon('alert') }} Over budget</div>
+        {% elif k.spend_level == 'warning' %}<div class="change warn">{{ small_icon('alert') }} Ahead of pace</div>
+        {% else %}<div class="change up">{{ small_icon('check') }} {{ brief.money.week_remaining|money }} left</div>{% endif %}
+      </div>
+      <div class="badge g-amber">{{ icon('bag') }}</div>
+    </div>
     <div class="meter lvl-{{ k.spend_level }}" role="meter" aria-valuenow="{{ k.spent_pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Weekly spending used"><span style="width:{{ k.spent_pct }}%"></span></div>
-    <div class="status {{ 'bad' if k.spend_level=='critical' else 'warn' if k.spend_level=='warning' else 'muted' }}">
-      {% if k.spend_level == 'critical' %}&#9888; Over budget{% elif k.spend_level == 'warning' %}&#9888; Ahead of pace{% else %}&#10003; On track &middot; {{ brief.money.week_remaining|money }} left{% endif %}
+  </div>
+  <div class="card c3 stat-card">
+    <div class="stat-row">
+      <div>
+        <div class="label">Workouts this week</div>
+        <div class="value">{{ k.workouts_done }} <small>/ {{ k.workouts_target }}</small></div>
+        <div class="change {{ 'up' if k.workouts_done else 'flat' }}">{{ small_icon('up') }} {{ k.workouts_pct|round|int }}% &middot; {{ k.workouts_left }} planned</div>
+      </div>
+      <div class="badge g-blue">{{ icon('activity') }}</div>
+    </div>
+    <div class="meter" role="meter" aria-valuenow="{{ k.workouts_pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Workouts done"><span style="width:{{ k.workouts_pct }}%"></span></div>
+  </div>
+  <div class="card c3 stat-card">
+    <div class="stat-row">
+      <div>
+        <div class="label">Free cash / month</div>
+        <div class="value">{{ k.free_month|money }}</div>
+        {% if k.free_month < 0 %}<div class="change down">{{ small_icon('down') }} Plan doesn't balance</div>
+        {% else %}<div class="change up">{{ small_icon('up') }} after bills &amp; savings</div>{% endif %}
+      </div>
+      <div class="badge g-emerald">{{ icon('dollar') }}</div>
     </div>
   </div>
-  <div class="card c3 tile">
-    <div class="label">Workouts this week</div>
-    <div class="value">{{ k.workouts_done }} <small>of {{ k.workouts_target }}</small></div>
-    <div class="meter" role="meter" aria-valuenow="{{ k.workouts_pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Workouts done"><span style="width:{{ k.workouts_pct }}%"></span></div>
-    <div class="status muted">{{ k.workouts_left }} more planned this week</div>
-  </div>
-  <div class="card c3 tile">
-    <div class="label">Free cash per month</div>
-    <div class="value {{ 'bad' if k.free_month < 0 }}">{{ k.free_month|money }}</div>
-    <div class="status muted">after fixed costs and savings</div>
-  </div>
-  <div class="card c3 tile">
-    <div class="label">Saving per month</div>
-    <div class="value">{{ k.savings_month|money }}</div>
-    <div class="status muted">{{ k.savings_rate }}% of income</div>
+  <div class="card c3 stat-card">
+    <div class="stat-row">
+      <div>
+        <div class="label">Saving / month</div>
+        <div class="value">{{ k.savings_month|money }}</div>
+        {% if k.savings_month > 0 %}<div class="change up">{{ small_icon('up') }} {{ k.savings_rate }}% of income</div>
+        {% else %}<div class="change warn">{{ small_icon('alert') }} Set a savings goal</div>{% endif %}
+      </div>
+      <div class="badge g-violet">{{ icon('wallet') }}</div>
+    </div>
   </div>
 
   <!-- Week schedule -->
