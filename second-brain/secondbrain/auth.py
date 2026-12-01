@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import os
 import secrets
 import time
 from datetime import timedelta
@@ -27,6 +28,9 @@ bp = Blueprint("auth", __name__)
 
 
 def secret_key(db: DB) -> str:
+    # Hosted: a fixed key from the environment keeps you signed in across restarts.
+    if os.environ.get("SECOND_BRAIN_SECRET_KEY"):
+        return os.environ["SECOND_BRAIN_SECRET_KEY"]
     key = db.get_setting("secret_key")
     if not key:
         key = secrets.token_hex(32)
@@ -97,6 +101,8 @@ def create_password(password: str, confirm: str) -> str | None:
 
 def change_password_checked(current: str, password: str, confirm: str) -> str | None:
     db = _db()
+    if current_app.config.get("PASSWORD_FROM_ENV"):
+        return "this password is set on the server (SECOND_BRAIN_PASSWORD) - change it in your hosting settings."
     if not check_password_hash(db.get_setting("password_hash"), current or ""):
         return "current password is wrong."
     error = _validate_new(password or "", confirm or "")
@@ -115,8 +121,19 @@ def _start_session():
 
 def init_app(app):
     db: DB = app.config["DB"]
+    # Hosted: the password comes from the environment and is re-applied on every start, so a
+    # wiped database can never leave the app open for a stranger to "create" a password.
+    env_password = os.environ.get("SECOND_BRAIN_PASSWORD")
+    if env_password:
+        if len(env_password) < MIN_LENGTH:
+            raise RuntimeError(f"SECOND_BRAIN_PASSWORD must be at least {MIN_LENGTH} characters")
+        stored = db.get_setting("password_hash")
+        if not stored or not check_password_hash(stored, env_password):
+            set_password(db, env_password)
+        app.config["PASSWORD_FROM_ENV"] = True
     app.secret_key = secret_key(db)
     app.config.update(
+        SESSION_COOKIE_SECURE=os.environ.get("SECOND_BRAIN_SECURE_COOKIES") == "1",  # HTTPS-only when hosted
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",   # other sites can't submit forms with your session
         PERMANENT_SESSION_LIFETIME=timedelta(days=7),

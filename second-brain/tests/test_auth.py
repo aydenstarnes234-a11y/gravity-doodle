@@ -102,3 +102,30 @@ def test_secret_key_persists_across_restarts():
     a = create_app(db=db, provider=FixtureProvider({}))
     b = create_app(db=db, provider=FixtureProvider({}))
     assert a.secret_key == b.secret_key and len(a.secret_key) == 64
+
+
+def test_hosted_password_from_environment(monkeypatch):
+    """Free hosting wipes the database on restart: the env password must still protect it."""
+    monkeypatch.setenv("SECOND_BRAIN_PASSWORD", "hosted-pass-123")
+    db = DB(":memory:")
+    app = create_app(db=db, provider=FixtureProvider({"brief": BRIEF}))
+    c = app.test_client()
+    assert c.get("/api/session").json == {"has_password": True, "authenticated": False}
+    assert c.post("/api/setup", json={"password": "attacker123", "confirm": "attacker123"}).status_code == 400
+    assert c.post("/api/login", json={"password": "attacker123"}).status_code == 401
+    assert c.post("/api/login", json={"password": "hosted-pass-123"}).status_code == 200
+    r = c.post("/api/password", json={"current": "hosted-pass-123", "password": "newpassword", "confirm": "newpassword"})
+    assert r.status_code == 400 and "hosting settings" in r.json["error"]
+
+    db.wipe()
+    db.delete_setting("password_hash")                       # simulate a fresh, wiped database
+    c2 = create_app(db=db, provider=FixtureProvider({"brief": BRIEF})).test_client()
+    assert c2.get("/api/session").json["has_password"] is True
+    assert c2.post("/api/setup", json={"password": "attacker123", "confirm": "attacker123"}).status_code == 400
+
+
+def test_secret_key_and_secure_cookie_from_environment(monkeypatch):
+    monkeypatch.setenv("SECOND_BRAIN_SECRET_KEY", "k" * 64)
+    monkeypatch.setenv("SECOND_BRAIN_SECURE_COOKIES", "1")
+    app = create_app(db=DB(":memory:"), provider=FixtureProvider({}))
+    assert app.secret_key == "k" * 64 and app.config["SESSION_COOKIE_SECURE"] is True

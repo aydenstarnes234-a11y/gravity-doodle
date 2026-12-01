@@ -46,6 +46,21 @@ profile). Running it again replaces that block. To remove `ayden`, delete the li
 `# >>> second-brain ayden >>>` and `# <<< second-brain ayden <<<`. The background app's log is `~/.second-brain/server.log`.
 `ayden` starts the app with your terminal's environment, so keep `export ANTHROPIC_API_KEY=...` in your shell startup file.
 
+### Hosted on Render (a link that works from any device)
+
+The repo includes a `Dockerfile` that builds the React dashboard and runs the app with gunicorn. On Render it runs as a
+Docker web service from `second-brain/` with these environment variables:
+
+| Variable | Why |
+|---|---|
+| `SECOND_BRAIN_PASSWORD` | The sign-in password (8+ characters). Re-applied on every start, so a wiped database can't be taken over. Change it here, not in the app. |
+| `SECOND_BRAIN_SECRET_KEY` | Any long random string; keeps you signed in across restarts. |
+| `ANTHROPIC_API_KEY` | Optional: turns on the AI parts. |
+
+On Render's **free** plan the app sleeps after ~15 minutes idle (the first visit takes about a minute to wake) and the
+database is wiped on every restart or deploy, so it goes back to the seed profile. A paid instance with a disk
+(set `SECOND_BRAIN_DB` to a path on the disk) keeps your data.
+
 ### Working on the dashboard (live reload)
 
 Run the back end and the Vite dev server side by side; Vite forwards `/api` calls to Flask:
