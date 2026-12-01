@@ -157,9 +157,11 @@ def blocks_for_day(schedule_facts: list[dict], day: str, day_end: int = 24 * 60,
         label = d.get("label") or d.get("kind", "block")
         out.append(Block(label, d.get("kind", "other"), start, end, f.get("id")))
         c = d.get("commute_minutes") or 0
+        back = d.get("commute_back_minutes") or c   # drive home, when it differs from the drive there
         if c:
             out.append(Block(f"Drive to {label.lower()}", "commute", max(start - c, 0), start, f.get("id")))
-            out.append(Block("Drive home", "commute", end, min(end + c, 24 * 60), f.get("id")))
+        if back:
+            out.append(Block("Drive home", "commute", end, min(end + back, 24 * 60), f.get("id")))
     return sorted(out, key=lambda b: (b.start, b.end))
 
 

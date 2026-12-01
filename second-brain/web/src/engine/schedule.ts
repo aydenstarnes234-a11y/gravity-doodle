@@ -128,10 +128,9 @@ export function blocksForDay(facts: ScheduleFact[], day: Day, dayEnd = 1440, on?
     const label = d.label || d.kind || 'block';
     out.push({ label, kind: d.kind ?? 'other', start, end, factId: f.id });
     const c = d.commute_minutes || 0;
-    if (c) {
-      out.push({ label: `Drive to ${label.toLowerCase()}`, kind: 'commute', start: Math.max(start - c, 0), end: start, factId: f.id });
-      out.push({ label: 'Drive home', kind: 'commute', start: end, end: Math.min(end + c, 1440), factId: f.id });
-    }
+    const back = d.commute_back_minutes || c; // drive home, when it differs from the drive there
+    if (c) out.push({ label: `Drive to ${label.toLowerCase()}`, kind: 'commute', start: Math.max(start - c, 0), end: start, factId: f.id });
+    if (back) out.push({ label: 'Drive home', kind: 'commute', start: end, end: Math.min(end + back, 1440), factId: f.id });
   }
   return out.sort((a, b) => a.start - b.start || a.end - b.end);
 }

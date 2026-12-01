@@ -122,6 +122,7 @@ def normalize_fact(category: str, data: dict, today: date | None = None) -> dict
         # optional extras: stored only when given
         extras = {
             "commute_minutes": _int(d.get("commute_minutes"), "commute_minutes", lo=0, hi=180),
+            "commute_back_minutes": _int(d.get("commute_back_minutes"), "commute_back_minutes", lo=0, hi=180),
             "start_date": _date(d.get("start_date"), "start_date", None),
             "end_date": _date(d.get("end_date"), "end_date", None),
         }
@@ -220,7 +221,11 @@ def summarize_fact(category: str, d: dict) -> str:
             days = ", ".join(x.title() for x in d["days"])
             end = d.get("end") or "bedtime"
             where = f" @ {d['location']}" if d.get("location") else ""
-            extra = f", {d['commute_minutes']} min drive each way" if d.get("commute_minutes") else ""
+            there, back = d.get("commute_minutes"), d.get("commute_back_minutes")
+            if back and back != there:
+                extra = f", {there or 0} min drive there, {back} min home"
+            else:
+                extra = f", {there} min drive each way" if there else ""
             if d.get("start_date") or d.get("end_date"):
                 extra += f", {d.get('start_date') or '...'} to {d.get('end_date') or '...'}"
             return f"{d['label']} ({d['kind']}): {days} {d['start']}-{end}{where}{extra}"

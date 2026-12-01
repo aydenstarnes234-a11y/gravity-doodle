@@ -63,10 +63,14 @@ def main():
     b.add_fact("cooking", {"max_minutes": 20, "food_budget_per_week": 40.0})
     b.add_fact("schedule", {"label": "Dentist", "kind": "commitment", "days": ["wed"], "start": "14:00", "end": "15:00", "location": None})
     b.add_fact("sleep", {"wake": "06:30", "bed": "23:00"})
+    school = next(f for f in b.facts("schedule") if f["data"]["kind"] == "school")
+    b.update_fact(school["id"], {**school["data"], "commute_back_minutes": 10})
 
     cases = [
         ("schedule", {"label": "Work", "kind": "WORK", "days": "Tue/Thu", "start": "5pm", "end": "10:45pm", "commute_minutes": "30"}),
         ("schedule", {"label": "Free", "kind": "free", "days": ["weekends"], "start": "noon"}),
+        ("schedule", {"label": "School", "kind": "school", "days": "weekdays", "start": "7:30", "end": "12:45",
+                      "commute_minutes": 30, "commute_back_minutes": "10"}),
         ("schedule", {"label": "X", "kind": "work", "days": ["mon"], "start": "17:00", "end": "09:00"}),
         ("schedule", {"label": "X", "kind": "work", "days": ["funday"], "start": "17:00", "end": "18:00"}),
         ("gym", {"name": "YMCA", "alternate_gym": "HotWorx", "soccer_minutes": 60}),

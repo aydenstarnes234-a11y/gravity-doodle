@@ -29,8 +29,8 @@ _PERIOD = {"type": "string", "enum": PERIODS}
 ADD_SCHEMAS = {
     "schedule": _obj({"label": _S, "kind": {"type": "string", "enum": SCHEDULE_KINDS},
                       "days": _arr({"type": "string", "enum": DAYS}), "start": _S, "end": _S, "location": _S,
-                      "commute_minutes": _I, "start_date": _S, "end_date": _S},
-                     optional=("end", "location", "commute_minutes", "start_date", "end_date")),
+                      "commute_minutes": _I, "commute_back_minutes": _I, "start_date": _S, "end_date": _S},
+                     optional=("end", "location", "commute_minutes", "commute_back_minutes", "start_date", "end_date")),
     "sleep": _obj({"wake": _S, "bed": _S}),
     "gym": _obj({"name": _S, "location": _S, "session_minutes": _I, "travel_minutes": _I,
                  "alternate_gym": _S, "soccer_minutes": _I},
@@ -68,7 +68,7 @@ Return JSON with:
 Category rules:
 - schedule: recurring blocks. kind = school | work | commitment | free | other. Times are 24h "HH:MM". Days are mon..sun codes.
   "free on weekends after noon" -> kind "free", days sat,sun, start "12:00", no end. Use one fact per distinct time range.
-  commute_minutes = one-way drive to that block. start_date/end_date (YYYY-MM-DD) only when the block runs for a set period (e.g. a school year).
+  commute_minutes = one-way drive to that block; commute_back_minutes = the drive home after it, only if different. start_date/end_date (YYYY-MM-DD) only when the block runs for a set period (e.g. a school year).
 - no_school: a date or range with no school (holiday, break, "no school Friday"); dates YYYY-MM-DD.
 - gym: alternate_gym = a second gym they rotate with; soccer_minutes = soccer time played before the gym.
 - sleep, gym, cooking, savings_goal hold one value each: when they change, remove the old id.

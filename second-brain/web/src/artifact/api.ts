@@ -32,7 +32,8 @@ class ClaudeStorage implements Persist {
       this.db.doc(DOC).get(),
       new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 10_000)),
     ]) as { exists: boolean; data(): unknown };
-    return snap.exists ? (snap.data() as State) : null;
+    // Snapshots are frozen (read-only); the store edits its state in place, so work on a deep copy.
+    return snap.exists ? (JSON.parse(JSON.stringify(snap.data())) as State) : null;
   }
   async save(s: State) {
     try {

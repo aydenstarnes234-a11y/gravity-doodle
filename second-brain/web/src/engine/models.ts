@@ -93,6 +93,7 @@ export function normalizeFact(category: string, data: Data, today: string): Data
       };
       Object.assign(out, nonEmpty({
         commute_minutes: int(d.commute_minutes, 'commute_minutes', false, 0, 180),
+        commute_back_minutes: int(d.commute_back_minutes, 'commute_back_minutes', false, 0, 180),
         start_date: isoDate(d.start_date, 'start_date', null),
         end_date: isoDate(d.end_date, 'end_date', null),
       }));
@@ -168,7 +169,9 @@ export function summarizeFact(category: string, d: Data): string {
       case 'schedule': {
         const days = d.days.map(title).join(', ');
         const where = d.location ? ` @ ${d.location}` : '';
-        let extra = d.commute_minutes ? `, ${d.commute_minutes} min drive each way` : '';
+        const there = d.commute_minutes, back = d.commute_back_minutes;
+        let extra = back && back !== there ? `, ${there || 0} min drive there, ${back} min home`
+          : there ? `, ${there} min drive each way` : '';
         if (d.start_date || d.end_date) extra += `, ${d.start_date || '...'} to ${d.end_date || '...'}`;
         return `${d.label} (${d.kind}): ${days} ${d.start}-${d.end || 'bedtime'}${where}${extra}`;
       }

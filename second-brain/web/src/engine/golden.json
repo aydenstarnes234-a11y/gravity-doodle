@@ -7318,6 +7318,7 @@
      "id": 1,
      "category": "schedule",
      "data": {
+      "commute_back_minutes": 10,
       "commute_minutes": 30,
       "days": [
        "mon",
@@ -7334,7 +7335,7 @@
       "start": "07:30",
       "start_date": "2026-08-05"
      },
-     "origin": "seed",
+     "origin": "user",
      "source_message_id": null
     },
     {
@@ -7460,15 +7461,15 @@
        },
        {
         "start": "12:45",
-        "end": "13:15",
+        "end": "12:55",
         "kind": "commute",
         "label": "Drive home",
         "reason": "",
         "slot": null
        },
        {
-        "start": "13:15",
-        "end": "13:45",
+        "start": "12:55",
+        "end": "13:25",
         "kind": "meal",
         "label": "Lunch",
         "reason": "School is out at 12:45pm - eat as soon as you're home, not from a drive-through.",
@@ -7493,7 +7494,7 @@
       ],
       "open_gaps": [
        [
-        "13:45",
+        "13:25",
         "18:00"
        ],
        [
@@ -7564,9 +7565,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          }
         ]
        },
@@ -7593,9 +7594,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -7643,9 +7644,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "other",
@@ -7686,9 +7687,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "workout",
@@ -7722,9 +7723,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -7986,15 +7987,15 @@
        },
        {
         "start": "12:45",
-        "end": "13:15",
+        "end": "12:55",
         "kind": "commute",
         "label": "Drive home",
         "reason": "",
         "slot": null
        },
        {
-        "start": "13:15",
-        "end": "13:45",
+        "start": "12:55",
+        "end": "13:25",
         "kind": "meal",
         "label": "Lunch",
         "reason": "School is out at 12:45pm - eat as soon as you're home, not from a drive-through.",
@@ -8043,7 +8044,7 @@
       ],
       "open_gaps": [
        [
-        "13:45",
+        "13:25",
         "15:55"
        ]
       ],
@@ -8112,9 +8113,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          }
         ]
        },
@@ -8141,9 +8142,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -8191,9 +8192,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "other",
@@ -8234,9 +8235,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "workout",
@@ -8270,9 +8271,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -8534,15 +8535,15 @@
        },
        {
         "start": "12:45",
-        "end": "13:15",
+        "end": "12:55",
         "kind": "commute",
         "label": "Drive home",
         "reason": "",
         "slot": null
        },
        {
-        "start": "13:15",
-        "end": "13:45",
+        "start": "12:55",
+        "end": "13:25",
         "kind": "meal",
         "label": "Lunch",
         "reason": "School is out at 12:45pm - eat as soon as you're home, not from a drive-through.",
@@ -8590,6 +8591,10 @@
        }
       ],
       "open_gaps": [
+       [
+        "13:25",
+        "14:00"
+       ],
        [
         "18:05",
         "22:15"
@@ -8661,9 +8666,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          }
         ]
        },
@@ -8690,9 +8695,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -8740,9 +8745,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "other",
@@ -8783,9 +8788,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "workout",
@@ -8819,9 +8824,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -9083,15 +9088,15 @@
        },
        {
         "start": "12:45",
-        "end": "13:15",
+        "end": "12:55",
         "kind": "commute",
         "label": "Drive home",
         "reason": "",
         "slot": null
        },
        {
-        "start": "13:15",
-        "end": "13:45",
+        "start": "12:55",
+        "end": "13:25",
         "kind": "meal",
         "label": "Lunch",
         "reason": "School is out at 12:45pm - eat as soon as you're home, not from a drive-through.",
@@ -9110,7 +9115,7 @@
         "end": "17:30",
         "kind": "workout",
         "label": "Workout at HotWorx (train 4:15pm-5:15pm)",
-        "reason": "Alternating with YMCA: lower-impact session and sauna for recovery. After drive home ends at 1:15pm; 1 of 4 workouts done this week; skipped Tuesday.",
+        "reason": "Alternating with YMCA: lower-impact session and sauna for recovery. After drive home ends at 12:55pm; 1 of 4 workouts done this week; skipped Tuesday.",
         "slot": null
        },
        {
@@ -9132,7 +9137,7 @@
       ],
       "open_gaps": [
        [
-        "13:45",
+        "13:25",
         "15:00"
        ],
        [
@@ -9205,9 +9210,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          }
         ]
        },
@@ -9234,9 +9239,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -9284,9 +9289,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "other",
@@ -9320,9 +9325,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "workout",
@@ -9356,9 +9361,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -9627,15 +9632,15 @@
        },
        {
         "start": "12:45",
-        "end": "13:15",
+        "end": "12:55",
         "kind": "commute",
         "label": "Drive home",
         "reason": "",
         "slot": null
        },
        {
-        "start": "13:15",
-        "end": "13:45",
+        "start": "12:55",
+        "end": "13:25",
         "kind": "meal",
         "label": "Lunch",
         "reason": "School is out at 12:45pm - eat as soon as you're home, not from a drive-through.",
@@ -9646,7 +9651,7 @@
         "end": "15:30",
         "kind": "workout",
         "label": "Workout at HotWorx (train 2:15pm-3:15pm)",
-        "reason": "Alternating with YMCA: lower-impact session and sauna for recovery. After drive home ends at 1:15pm and done before drive to work at 3:30pm; 1 of 4 workouts done this week; skipped Tuesday.",
+        "reason": "Alternating with YMCA: lower-impact session and sauna for recovery. After drive home ends at 12:55pm and done before drive to work at 3:30pm; 1 of 4 workouts done this week; skipped Tuesday.",
         "slot": null
        },
        {
@@ -9690,7 +9695,12 @@
         "slot": null
        }
       ],
-      "open_gaps": [],
+      "open_gaps": [
+       [
+        "13:25",
+        "14:00"
+       ]
+      ],
       "week": {
        "target": 4,
        "done": 1,
@@ -9756,9 +9766,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          }
         ]
        },
@@ -9785,9 +9795,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -9835,9 +9845,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "other",
@@ -9871,9 +9881,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          }
         ]
        },
@@ -9900,9 +9910,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "workout",
@@ -10296,9 +10306,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          }
         ]
        },
@@ -10325,9 +10335,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -10375,9 +10385,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "other",
@@ -10411,9 +10421,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          }
         ]
        },
@@ -10440,9 +10450,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -10825,9 +10835,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          }
         ]
        },
@@ -10854,9 +10864,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -10904,9 +10914,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "other",
@@ -10940,9 +10950,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          }
         ]
        },
@@ -10969,9 +10979,9 @@
          {
           "series": "commute",
           "label": "Drive home",
-          "time": "12:45pm-1:15pm",
+          "time": "12:45pm-12:55pm",
           "left": 37.5,
-          "width": 2.7779999999999987
+          "width": 0.9260000000000019
          },
          {
           "series": "commute",
@@ -11250,6 +11260,35 @@
     "location": null
    },
    "summary": "Free (free): Sat, Sun 12:00-bedtime"
+  },
+  {
+   "category": "schedule",
+   "input": {
+    "label": "School",
+    "kind": "school",
+    "days": "weekdays",
+    "start": "7:30",
+    "end": "12:45",
+    "commute_minutes": 30,
+    "commute_back_minutes": "10"
+   },
+   "ok": {
+    "label": "School",
+    "kind": "school",
+    "days": [
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri"
+    ],
+    "start": "07:30",
+    "end": "12:45",
+    "location": null,
+    "commute_minutes": 30,
+    "commute_back_minutes": 10
+   },
+   "summary": "School (school): Mon, Tue, Wed, Thu, Fri 07:30-12:45, 30 min drive there, 10 min home"
   },
   {
    "category": "schedule",

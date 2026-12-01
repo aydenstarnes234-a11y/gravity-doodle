@@ -131,3 +131,19 @@ def test_brief_uses_goals_and_keeps_private_notes_local(p):
     assert "Drive to work" in sent and '"monthly_income": 2140.67' in sent
     assert "Reid Henninger" not in sent and "Richmond Hill" not in sent   # notes/locations never sent with the brief
     assert any("save" in m for m in b["missing"])                          # savings goal still to set
+
+
+def test_shorter_drive_home_from_school():
+    """'It only takes 10 minutes to get from school to home': leave at 7:00, home at 12:55."""
+    db = DB(":memory:")
+    seed(db)
+    school = next(f for f in db.facts("schedule") if f["data"]["kind"] == "school")
+    data = normalize_fact("schedule", {**school["data"], "commute_back_minutes": 10})
+    db.update_fact(school["id"], data)
+    p = Profile.from_facts(db.facts())
+    drives = [(i["start"], i["end"], i["label"]) for i in items(p, date(2026, 12, 2), kind="commute")]
+    assert ("07:00", "07:30", "Drive to school") in drives
+    assert ("12:45", "12:55", "Drive home") in drives
+    lunch = [i for i in plan_day(p, date(2026, 12, 2))["items"] if i["slot"] == "lunch"][0]
+    assert lunch["start"] == "12:55"
+    assert "30 min drive there, 10 min home" in __import__("secondbrain.models", fromlist=["x"]).summarize_fact("schedule", data)

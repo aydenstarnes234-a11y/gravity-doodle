@@ -8,7 +8,7 @@ import { addDays, type ISODate } from './schedule';
 import type { Store } from './store';
 
 const FIELDS: Record<string, string> = {
-  schedule: 'label, kind (school|work|commitment|free|other), days (list of mon..sun), start HH:MM, end HH:MM, location?, commute_minutes? (one-way drive), start_date?/end_date? YYYY-MM-DD',
+  schedule: 'label, kind (school|work|commitment|free|other), days (list of mon..sun), start HH:MM, end HH:MM, location?, commute_minutes? (drive there), commute_back_minutes? (drive home after, if different), start_date?/end_date? YYYY-MM-DD',
   sleep: 'wake HH:MM, bed HH:MM',
   gym: 'name, location?, session_minutes?, travel_minutes?, alternate_gym?, soccer_minutes?',
   income: 'amount, period (week|biweek|month|year), source?',
