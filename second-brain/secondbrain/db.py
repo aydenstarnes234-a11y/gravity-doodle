@@ -26,6 +26,10 @@ CREATE TABLE IF NOT EXISTS facts (
     updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS facts_category ON facts(category);
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS briefs (
     day TEXT PRIMARY KEY,
     profile_hash TEXT NOT NULL,
@@ -145,6 +149,19 @@ class DB:
 
     def clear_briefs(self):
         self.conn.execute("DELETE FROM briefs")
+        self.conn.commit()
+
+    # ---- settings (password hash, session key) ----------------------------
+    def get_setting(self, key: str) -> str | None:
+        r = self.conn.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+        return r["value"] if r else None
+
+    def set_setting(self, key: str, value: str):
+        self.conn.execute("INSERT OR REPLACE INTO settings(key, value) VALUES (?, ?)", (key, value))
+        self.conn.commit()
+
+    def delete_setting(self, key: str):
+        self.conn.execute("DELETE FROM settings WHERE key=?", (key,))
         self.conn.commit()
 
     # ---- whole-db ---------------------------------------------------------

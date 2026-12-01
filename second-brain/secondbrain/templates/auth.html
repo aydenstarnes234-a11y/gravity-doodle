@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set bare = True %}
+{% block style %}
+  .gate { max-width:380px; margin:12vh auto 0; }
+  .gate label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
+  .gate button { width:100%; margin-top:16px; padding:10px; }
+{% endblock %}
+{% block body %}
+<div class="card gate">
+  <h2>Second Brain</h2>
+  {% if mode == 'setup' %}
+    <p class="muted small">Create a password to protect your dashboard. It's stored only as a secure hash on this computer.</p>
+  {% else %}
+    <p class="muted small">Enter your password to unlock your dashboard.</p>
+  {% endif %}
+  {% if error %}<div class="bad small" role="alert">{{ error }}</div>{% endif %}
+  <form method="post">
+    <label for="password">{{ 'New password (8+ characters)' if mode == 'setup' else 'Password' }}</label>
+    <input type="password" id="password" name="password" required autofocus
+           autocomplete="{{ 'new-password' if mode == 'setup' else 'current-password' }}">
+    {% if mode == 'setup' %}
+    <label for="confirm">Confirm password</label>
+    <input type="password" id="confirm" name="confirm" required autocomplete="new-password">
+    {% endif %}
+    <button type="submit">{{ 'Set password' if mode == 'setup' else 'Unlock' }}</button>
+  </form>
+  {% if mode == 'login' %}<p class="muted small" style="margin-top:14px">Forgot it? Run <code>python -m secondbrain reset-password</code> - your data is kept.</p>{% endif %}
+</div>
+{% endblock %}

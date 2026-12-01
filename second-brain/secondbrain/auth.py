@@ -1,0 +1,158 @@
+"""Password gate for the whole app.
+
+- First visit: you create a password (stored only as a salted scrypt hash in the local DB).
+- After that every page requires logging in. Sessions are signed with a random key
+  generated on first run and kept in the DB, so they survive restarts.
+- Repeated wrong passwords lock login for a short time.
+- Forgot it? `python -m secondbrain reset-password` clears it (your data stays).
+"""
+from __future__ import annotations
+
+import secrets
+import time
+from datetime import timedelta
+
+from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from .db import DB
+
+MIN_LENGTH = 8
+MAX_FAILS = 5
+LOCKOUT_SECONDS = 60
+PUBLIC_ENDPOINTS = {"auth.login", "auth.setup", "static"}
+
+bp = Blueprint("auth", __name__)
+
+
+def secret_key(db: DB) -> str:
+    key = db.get_setting("secret_key")
+    if not key:
+        key = secrets.token_hex(32)
+        db.set_setting("secret_key", key)
+    return key
+
+
+def has_password(db: DB) -> bool:
+    return bool(db.get_setting("password_hash"))
+
+
+def set_password(db: DB, password: str):
+    db.set_setting("password_hash", generate_password_hash(password))
+    # rotating the session epoch logs out every other open session
+    db.set_setting("session_epoch", secrets.token_hex(8))
+
+
+def reset_password(db: DB):
+    db.delete_setting("password_hash")
+    db.set_setting("session_epoch", secrets.token_hex(8))
+
+
+def _validate_new(password: str, confirm: str) -> str | None:
+    if len(password) < MIN_LENGTH:
+        return f"Use at least {MIN_LENGTH} characters."
+    if password != confirm:
+        return "The two passwords don't match."
+    return None
+
+
+def _db() -> DB:
+    return current_app.config["DB"]
+
+
+def _logged_in() -> bool:
+    return session.get("auth") is True and session.get("epoch") == _db().get_setting("session_epoch")
+
+
+def _start_session():
+    session.clear()
+    session.permanent = True
+    session["auth"] = True
+    session["epoch"] = _db().get_setting("session_epoch")
+
+
+def init_app(app):
+    db: DB = app.config["DB"]
+    app.secret_key = secret_key(db)
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",   # other sites can't submit forms with your session
+        PERMANENT_SESSION_LIFETIME=timedelta(days=7),
+    )
+    app.config.setdefault("LOGIN_FAILS", {"count": 0, "until": 0.0})
+    app.register_blueprint(bp)
+
+    @app.before_request
+    def gate():
+        if request.endpoint in PUBLIC_ENDPOINTS:
+            return None
+        if not has_password(db):
+            return redirect(url_for("auth.setup"))
+        if not _logged_in():
+            return redirect(url_for("auth.login", next=request.path if request.method == "GET" else None))
+        return None
+
+
+@bp.route("/setup", methods=["GET", "POST"])
+def setup():
+    db = _db()
+    if has_password(db):
+        return redirect(url_for("auth.login"))
+    error = None
+    if request.method == "POST":
+        pw, confirm = request.form.get("password", ""), request.form.get("confirm", "")
+        error = _validate_new(pw, confirm)
+        if not error:
+            set_password(db, pw)
+            _start_session()
+            flash("Password set. You'll need it each time you sign in.")
+            return redirect(url_for("index"))
+    return render_template("auth.html", mode="setup", error=error)
+
+
+@bp.route("/login", methods=["GET", "POST"])
+def login():
+    db = _db()
+    if not has_password(db):
+        return redirect(url_for("auth.setup"))
+    fails = current_app.config["LOGIN_FAILS"]
+    error = None
+    if request.method == "POST":
+        wait = int(fails["until"] - time.time())
+        if wait > 0:
+            error = f"Too many wrong attempts. Try again in {wait} seconds."
+        elif check_password_hash(db.get_setting("password_hash"), request.form.get("password", "")):
+            fails.update(count=0, until=0.0)
+            _start_session()
+            nxt = request.args.get("next") or ""
+            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("index"))
+        else:
+            fails["count"] += 1
+            if fails["count"] >= MAX_FAILS:
+                fails.update(count=0, until=time.time() + LOCKOUT_SECONDS)
+                error = f"Too many wrong attempts. Login is locked for {LOCKOUT_SECONDS} seconds."
+            else:
+                error = "Wrong password."
+    return render_template("auth.html", mode="login", error=error)
+
+
+@bp.post("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("auth.login"))
+
+
+@bp.post("/password")
+def change_password():
+    db = _db()
+    if not check_password_hash(db.get_setting("password_hash"), request.form.get("current", "")):
+        flash("Password not changed: current password is wrong.")
+        return redirect(url_for("profile"))
+    error = _validate_new(request.form.get("password", ""), request.form.get("confirm", ""))
+    if error:
+        flash(f"Password not changed: {error}")
+        return redirect(url_for("profile"))
+    set_password(db, request.form["password"])
+    _start_session()
+    flash("Password changed. Other signed-in browsers were signed out.")
+    return redirect(url_for("profile"))

@@ -1,98 +1,248 @@
 {% extends "base.html" %}
+{% set wide = True %}
+{% block style %}
+  .dash { display:grid; grid-template-columns:repeat(12, 1fr); gap:16px; }
+  .dash > .card { margin:0; }
+  .c12 { grid-column:span 12; } .c8 { grid-column:span 8; } .c7 { grid-column:span 7; } .c5 { grid-column:span 5; } .c4 { grid-column:span 4; } .c3 { grid-column:span 3; }
+  @media (max-width: 960px) { .c8,.c7,.c5,.c4 { grid-column:span 12; } .c3 { grid-column:span 6; } }
+  @media (max-width: 560px) { .c3 { grid-column:span 12; } }
+
+  .datebar { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .datebar .title { font-size:20px; font-weight:600; }
+  .headline { color:var(--muted); margin-top:2px; }
+
+  /* stat tiles */
+  .tile .label { font-size:13px; color:var(--muted); }
+  .tile .value { font-size:28px; font-weight:600; margin:2px 0 6px; }
+  .tile .value small { font-size:14px; font-weight:400; color:var(--muted); }
+  .meter { height:8px; border-radius:4px; background:var(--accent-track); overflow:hidden; }
+  .meter > span { display:block; height:100%; border-radius:4px; background:var(--accent); }
+  .meter.lvl-warning > span { background:var(--warning); } .meter.lvl-critical > span { background:var(--critical); }
+  .status { font-size:13px; margin-top:6px; }
+
+  /* week chart */
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-bottom:10px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  .wk { display:grid; grid-template-columns:64px 1fr; row-gap:6px; align-items:center; }
+  .wk .day { font-size:13px; color:var(--muted); white-space:nowrap; }
+  .wk .day.today { color:var(--ink); font-weight:600; }
+  .wk .day .ws { font-size:11px; margin-left:3px; }
+  .track { position:relative; height:28px; border-radius:4px; background:var(--sunk); }
+  .track.today { outline:1.5px solid var(--accent); outline-offset:1px; }
+  .gl { position:absolute; top:0; bottom:0; width:1px; background:var(--grid); }
+  .seg { position:absolute; top:3px; bottom:3px; border-radius:4px; font-size:11px; line-height:22px; padding:0 6px;
+         overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:default; outline:none; }
+  .seg:hover, .seg:focus-visible { filter:brightness(1.08); box-shadow:0 0 0 2px var(--card), 0 0 0 3px var(--ink); }
+  .s-school { background:var(--s-school); color:#fff; } .s-work { background:var(--s-work); color:#191919; }
+  .s-workout { background:var(--s-workout); color:#191919; } .s-other { background:var(--s-other); color:#191919; }
+  .axis { position:relative; height:18px; font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .axis span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
+
+  /* spending chart */
+  .bars { position:relative; height:150px; display:grid; grid-template-columns:repeat(7, 1fr); align-items:end; gap:8px;
+          border-bottom:1px solid var(--line); margin-top:18px; }
+  .bar-col { position:relative; height:100%; display:flex; align-items:flex-end; justify-content:center; outline:none; }
+  .bar { width:min(28px, 70%); background:var(--accent); border-radius:4px 4px 0 0; min-height:0; }
+  .bar.over { background:var(--critical); }
+  .bar-col:hover .bar, .bar-col:focus-visible .bar { filter:brightness(1.12); }
+  .bar-col .v { position:absolute; font-size:11px; color:var(--ink); transform:translateY(-16px); white-space:nowrap; }
+  .limit { position:absolute; left:0; right:0; border-top:1.5px dashed var(--muted); pointer-events:none; }
+  .limit span { position:absolute; right:0; top:-17px; font-size:11px; color:var(--muted); background:var(--card); padding:0 3px; }
+  .bar-days { display:grid; grid-template-columns:repeat(7, 1fr); gap:8px; font-size:12px; color:var(--muted); text-align:center; margin-top:4px; }
+  .bar-days .today { color:var(--ink); font-weight:600; }
+
+  .tl td { padding:6px 4px; } .tl .k { width:10px; padding-right:0; } .tl .k i { display:block; width:4px; height:18px; border-radius:2px; background:var(--line); }
+  .tl .k-school i { background:var(--s-school); } .tl .k-work i { background:var(--s-work); } .tl .k-workout i { background:var(--s-workout); }
+  .tl .k-commitment i, .tl .k-other i { background:var(--s-other); }
+
+  #tip { position:fixed; z-index:20; pointer-events:none; background:var(--card); color:var(--ink); border:1px solid var(--line);
+         border-radius:8px; padding:6px 10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,.15); display:none; max-width:240px; }
+  #tip b { display:block; font-size:14px; }
+{% endblock %}
 {% block body %}
-<div class="card">
-  <form method="post" action="{{ url_for('tell') }}">
-    <textarea name="text" placeholder="Tell me anything: &quot;I work Tue/Thu 5-10pm&quot;, &quot;rent is $600&quot;, &quot;skipped the gym and ordered food&quot;, or paste notes..." autofocus></textarea>
-    <div class="row" style="margin-top:8px">
-      <button type="submit">Tell it</button>
-      <span class="muted small">AI: {{ provider }}{% if provider == 'none' %} - set ANTHROPIC_API_KEY to enable understanding messages{% endif %}</span>
-    </div>
-  </form>
-  {% if last %}
-  <div class="reply" style="margin-top:14px">
-    <div class="muted small">You: "{{ last.text[:160] }}{% if last.text|length > 160 %}...{% endif %}"</div>
-    <div>{{ last.reply or "Processing..." }}</div>
-    {% if last.follow_up %}<div class="warn"><b>Quick question:</b> {{ last.follow_up }}</div>{% endif %}
-    {% set r = last.result %}
-    {% if r.added or r.removed or r.rejected %}
-    <div class="small" style="margin-top:6px">
+{% set k = dash.kpi %}
+<div class="dash">
+
+  <div class="card c12">
+    <form method="post" action="{{ url_for('tell') }}" class="row" style="align-items:stretch">
+      <textarea name="text" style="flex:1;min-width:240px" placeholder="Tell me anything: &quot;I work Tue/Thu 5-10pm&quot;, &quot;rent is $600&quot;, &quot;skipped the gym and ordered food&quot;..."></textarea>
+      <div style="display:flex;flex-direction:column;justify-content:space-between;gap:6px">
+        <button type="submit">Tell it</button>
+        <span class="muted small">AI: {{ provider }}</span>
+      </div>
+    </form>
+    {% if last %}
+    <div class="reply small" style="margin-top:10px">
+      <span class="muted">You: "{{ last.text[:120] }}{% if last.text|length > 120 %}...{% endif %}"</span> - {{ last.reply or "Processing..." }}
+      {% if last.follow_up %}<div class="warn"><b>Quick question:</b> {{ last.follow_up }}</div>{% endif %}
+      {% set r = last.result %}
       {% for a in r.added %}<div class="good">+ {{ a.category }}: {{ a.summary }}</div>{% endfor %}
       {% for a in r.removed %}<div class="muted">- {{ a.category }}: {{ a.summary }}</div>{% endfor %}
       {% for a in r.rejected %}<div class="bad">x {{ a.category }}: {{ a.error }}</div>{% endfor %}
-      <a href="{{ url_for('profile') }}">Review or correct</a>
     </div>
     {% endif %}
   </div>
-  {% endif %}
-</div>
 
-<div class="row" style="justify-content:space-between;margin-bottom:8px">
-  <a class="btn ghost" href="{{ url_for('index', date=prev.isoformat()) }}">&larr;</a>
-  <div><b>{{ brief.weekday }}, {{ brief.date }}</b>{% if day != today %} <a class="small" href="{{ url_for('index') }}">back to today</a>{% endif %}</div>
-  <a class="btn ghost" href="{{ url_for('index', date=next.isoformat()) }}">&rarr;</a>
-</div>
-
-{% if brief.ai_error %}<div class="flash warn">AI part unavailable: {{ brief.ai_error }} Showing the rule-based brief.</div>{% endif %}
-{% if brief.missing %}<div class="flash">To plan better, tell me: {{ brief.missing|join('; ') }}.</div>{% endif %}
-
-<div class="card">
-  <h2>Daily brief</h2>
-  {% if brief.headline %}<p>{{ brief.headline }}</p>{% endif %}
-  <h3>Priorities</h3>
-  <ol>{% for p in brief.priorities %}<li>{{ p }}</li>{% endfor %}</ol>
-  {% if brief.today_conflicts %}<h3 class="bad">Conflicts</h3><ul>{% for c in brief.today_conflicts %}<li class="bad">{{ c }}</li>{% endfor %}</ul>{% endif %}
-  <h3>Money move</h3>
-  <p>{{ brief.money_move }}</p>
-  <form method="post" action="{{ url_for('regenerate', date=brief.date) }}"><button class="ghost small">Regenerate brief</button></form>
-</div>
-
-<div class="card">
-  <h2>Timeline <span class="muted small">wake {{ brief.plan.wake }} / bed {{ brief.plan.bed }}</span></h2>
-  <table>
-  {% for i in brief.plan["items"] %}
-    <tr class="k-{{ i.kind }}">
-      <td class="time">{{ i.start }}-{{ i.end }}</td>
-      <td>
-        {{ i.label }}<span class="tag">{{ i.kind.replace('_',' ') }}</span>
-        {% if i.meal %}
-          <div><b>{{ i.meal.name }}</b> <span class="muted small">{{ i.meal.minutes }} min, ~{{ i.meal.est_cost|money }}</span></div>
-          <details><summary>Recipe</summary>
-            <div class="small">Ingredients: {{ i.meal.ingredients|join(', ') }}</div>
-            <ol class="small">{% for s in i.meal.steps %}<li>{{ s }}</li>{% endfor %}</ol>
-            <div class="reason">{{ i.meal.why }}</div>
-          </details>
-        {% endif %}
-        {% if i.reason %}<div class="reason">Why: {{ i.reason }}</div>{% endif %}
-      </td>
-    </tr>
-  {% endfor %}
-  </table>
-  {% if brief.meal_warnings %}<div class="small warn">{{ brief.meal_warnings|join(' ') }}</div>{% endif %}
-  <h3>Open time</h3>
-  <div>{% for g in brief.plan.open_gaps %}<span class="tag">{{ g[0] }}-{{ g[1] }}</span>{% else %}<span class="muted">None - packed day.</span>{% endfor %}</div>
-</div>
-
-<div class="card">
-  <h2>Money</h2>
-  {% set m = brief.money %}
-  <div class="grid">
-    <div class="stat"><span class="muted small">Income / month</span><b>{{ m.monthly_income|money }}</b></div>
-    <div class="stat"><span class="muted small">Fixed costs / month</span><b>{{ m.monthly_fixed|money }}</b></div>
-    <div class="stat"><span class="muted small">Savings goal / month</span><b>{{ m.monthly_savings_goal|money }}</b></div>
-    <div class="stat"><span class="muted small">Spending allowance / week</span><b>{{ m.weekly_allowance|money }}</b></div>
-    <div class="stat"><span class="muted small">Spent this week</span><b class="{{ 'bad' if m.week_spent > m.weekly_allowance else ('warn' if m.week_spent > m.pace_limit else '') }}">{{ m.week_spent|money }}</b></div>
-    <div class="stat"><span class="muted small">Left this week</span><b>{{ m.week_remaining|money }}</b></div>
+  <div class="c12">
+    <div class="datebar">
+      <a class="btn ghost" href="{{ url_for('index', date=prev.isoformat()) }}" aria-label="Previous day">&larr;</a>
+      <div style="text-align:center">
+        <div class="title">{{ brief.weekday }}, {{ day.strftime('%b %-d') }}{% if day != today %} <a class="small" href="{{ url_for('index') }}">back to today</a>{% endif %}</div>
+        {% if brief.headline %}<div class="headline">{{ brief.headline }}</div>{% endif %}
+      </div>
+      <a class="btn ghost" href="{{ url_for('index', date=next.isoformat()) }}" aria-label="Next day">&rarr;</a>
+    </div>
+    {% if brief.ai_error %}<div class="flash warn small" style="margin:12px 0 0">AI part unavailable: {{ brief.ai_error }} Showing the rule-based plan.</div>{% endif %}
+    {% if brief.missing %}<div class="flash small" style="margin:12px 0 0">To plan better, tell me: {{ brief.missing|join('; ') }}.</div>{% endif %}
   </div>
-  {% for f in m.flags %}<div class="warn small" style="margin-top:6px">! {{ f }}</div>{% endfor %}
-</div>
 
-<div class="card">
-  <h2>Progress</h2>
-  <p>{{ brief.progress.workouts }}</p>
-  {% if brief.plan.week.planned %}<div class="small muted">Workouts planned: {% for d, t in brief.plan.week.planned.items() %}<span class="tag">{{ d|dow }} {{ t[0] }}</span>{% endfor %}</div>{% endif %}
-  {% for label, logs in [("Yesterday", brief.progress.yesterday), ("Today", brief.progress.today)] %}
-    {% if logs %}<h3>{{ label }}</h3><ul>{% for l in logs %}<li>{{ l.type.replace('_',' ') }}: {{ l.description }}{% if l.amount is not none %} ({{ l.amount|money }}){% endif %}</li>{% endfor %}</ul>{% endif %}
-  {% endfor %}
-  {% if brief.conflicts %}<h3>Schedule conflicts this week</h3><ul>{% for c in brief.conflicts %}<li class="bad small">{{ c }}</li>{% endfor %}</ul>{% endif %}
+  <!-- KPI row -->
+  <div class="card c3 tile">
+    <div class="label">Spent this week</div>
+    <div class="value">{{ k.spent|money }} <small>of {{ k.allowance|money }}</small></div>
+    <div class="meter lvl-{{ k.spend_level }}" role="meter" aria-valuenow="{{ k.spent_pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Weekly spending used"><span style="width:{{ k.spent_pct }}%"></span></div>
+    <div class="status {{ 'bad' if k.spend_level=='critical' else 'warn' if k.spend_level=='warning' else 'muted' }}">
+      {% if k.spend_level == 'critical' %}&#9888; Over budget{% elif k.spend_level == 'warning' %}&#9888; Ahead of pace{% else %}&#10003; On track &middot; {{ brief.money.week_remaining|money }} left{% endif %}
+    </div>
+  </div>
+  <div class="card c3 tile">
+    <div class="label">Workouts this week</div>
+    <div class="value">{{ k.workouts_done }} <small>of {{ k.workouts_target }}</small></div>
+    <div class="meter" role="meter" aria-valuenow="{{ k.workouts_pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Workouts done"><span style="width:{{ k.workouts_pct }}%"></span></div>
+    <div class="status muted">{{ k.workouts_left }} more planned this week</div>
+  </div>
+  <div class="card c3 tile">
+    <div class="label">Free cash per month</div>
+    <div class="value {{ 'bad' if k.free_month < 0 }}">{{ k.free_month|money }}</div>
+    <div class="status muted">after fixed costs and savings</div>
+  </div>
+  <div class="card c3 tile">
+    <div class="label">Saving per month</div>
+    <div class="value">{{ k.savings_month|money }}</div>
+    <div class="status muted">{{ k.savings_rate }}% of income</div>
+  </div>
+
+  <!-- Week schedule -->
+  <div class="card c8">
+    <h2>This week</h2>
+    <div class="legend">{% for l in dash.week.legend %}<span><i class="s-{{ l.series }}"></i>{{ l.label }}</span>{% endfor %}
+      <span>&#10003; workout done &middot; &#10005; skipped</span></div>
+    <div class="wk">
+      {% for r in dash.week.rows %}
+        <div class="day {{ 'today' if r.is_today }}">{{ r.day }}{% if r.workout_status == 'done' %}<span class="ws good" title="Workout done">&#10003;</span>{% elif r.workout_status == 'skipped' %}<span class="ws bad" title="Workout skipped">&#10005;</span>{% endif %}</div>
+        <div class="track {{ 'today' if r.is_today }}">
+          {% for t in dash.week.ticks %}<span class="gl" style="left:{{ t.left }}%"></span>{% endfor %}
+          {% for s in r.segments %}
+            <span class="seg s-{{ s.series }}" tabindex="0" style="left:calc({{ s.left }}% + 1px);width:calc({{ s.width }}% - 2px)"
+                  data-tip-value="{{ s.time }}" data-tip-label="{{ r.day }} &middot; {{ s.label }}"
+                  aria-label="{{ r.day }} {{ s.label }} {{ s.time }}">{{ s.label if s.width > 7 }}</span>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <div></div>
+      <div class="axis">{% for t in dash.week.ticks %}<span style="left:{{ t.left }}%">{{ t.label }}</span>{% endfor %}</div>
+    </div>
+    <div class="small muted" style="margin-top:8px">{{ dash.week.note }}</div>
+    <details style="margin-top:6px"><summary>View as table</summary>
+      <table class="small"><tr><th>Day</th><th>Block</th><th>Time</th></tr>
+      {% for r in dash.week.rows %}{% for s in r.segments %}<tr><td>{{ r.day }}</td><td>{{ s.label }}</td><td>{{ s.time }}</td></tr>{% endfor %}{% endfor %}
+      </table>
+    </details>
+  </div>
+
+  <!-- Priorities & money move -->
+  <div class="card c4">
+    <h2>Today's priorities</h2>
+    <ol>{% for p in brief.priorities %}<li>{{ p }}</li>{% endfor %}</ol>
+    <h3>Money move</h3>
+    <p style="margin:4px 0">{{ brief.money_move }}</p>
+    {% if brief.today_conflicts %}<h3 class="bad">&#9888; Conflicts</h3><ul>{% for c in brief.today_conflicts %}<li class="bad small">{{ c }}</li>{% endfor %}</ul>{% endif %}
+    {% for f in brief.money.flags %}<div class="warn small" style="margin-top:6px">&#9888; {{ f }}</div>{% endfor %}
+    <form method="post" action="{{ url_for('regenerate', date=brief.date) }}" style="margin-top:12px"><button class="ghost small">Regenerate brief</button></form>
+  </div>
+
+  <!-- Today's timeline -->
+  <div class="card c7">
+    <h2>Today's plan <span class="muted small">wake {{ brief.plan.wake }} &middot; bed {{ brief.plan.bed }}</span></h2>
+    <table class="tl">
+    {% for i in brief.plan["items"] %}
+      <tr class="k-{{ i.kind }}">
+        <td class="k"><i></i></td>
+        <td class="time">{{ i.start }}-{{ i.end }}</td>
+        <td>
+          {{ i.label }}
+          {% if i.meal %}
+            <div><b>{{ i.meal.name }}</b> <span class="muted small">{{ i.meal.minutes }} min &middot; ~{{ i.meal.est_cost|money }}</span></div>
+            <details><summary>Recipe</summary>
+              <div class="small">Ingredients: {{ i.meal.ingredients|join(', ') }}</div>
+              <ol class="small">{% for s in i.meal.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+              <div class="reason">{{ i.meal.why }}</div>
+            </details>
+          {% endif %}
+          {% if i.reason %}<div class="reason">{{ i.reason }}</div>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </table>
+    {% if brief.meal_warnings %}<div class="small warn">{{ brief.meal_warnings|join(' ') }}</div>{% endif %}
+    {% if not brief.ai %}<div class="small muted" style="margin-top:6px">Meal suggestions with recipes appear here once the AI is connected.</div>{% endif %}
+    <h3>Open time</h3>
+    <div>{% for g in brief.plan.open_gaps %}<span class="tag" style="margin:0 6px 0 0">{{ g[0] }}-{{ g[1] }}</span>{% else %}<span class="muted small">None - packed day.</span>{% endfor %}</div>
+  </div>
+
+  <!-- Spending + progress -->
+  <div class="card c5">
+    <h2>Spending this week</h2>
+    {% set sp = dash.spend %}
+    <div class="bars" role="img" aria-label="Daily spending this week; daily budget {{ sp.daily_limit|money }}">
+      {% if sp.daily_limit > 0 %}<div class="limit" style="bottom:{{ sp.limit_pos }}%"><span>daily budget {{ sp.daily_limit|money }}</span></div>{% endif %}
+      {% for d in sp.days %}
+        <div class="bar-col" tabindex="0" data-tip-value="{{ '-' if d.future else d.amount|money }}" data-tip-label="{{ d.day }} {{ d.date }}{{ ' - over daily budget' if d.over }}">
+          {% if d.amount > 0 %}
+            {% if d.over or d.is_today %}<span class="v" style="bottom:{{ d.height }}%">{{ d.amount|money }}{{ ' over' if d.over }}</span>{% endif %}
+            <div class="bar {{ 'over' if d.over }}" style="height:{{ d.height }}%"></div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="bar-days">{% for d in sp.days %}<span class="{{ 'today' if d.is_today }}">{{ d.day }}</span>{% endfor %}</div>
+    <details style="margin-top:8px"><summary>View as table</summary>
+      <table class="small"><tr><th>Day</th><th class="num">Spent</th></tr>
+      {% for d in sp.days %}<tr><td>{{ d.day }} {{ d.date }}</td><td class="num">{{ '-' if d.future else d.amount|money }}{{ ' (over)' if d.over }}</td></tr>{% endfor %}
+      </table>
+    </details>
+    <h3>Recent</h3>
+    {% set logs = brief.progress.today + brief.progress.yesterday %}
+    <ul class="small">
+      {% for l in brief.progress.today %}<li>Today - {{ l.type.replace('_',' ') }}: {{ l.description }}{% if l.amount is not none %} ({{ l.amount|money }}){% endif %}</li>{% endfor %}
+      {% for l in brief.progress.yesterday %}<li>Yesterday - {{ l.type.replace('_',' ') }}: {{ l.description }}{% if l.amount is not none %} ({{ l.amount|money }}){% endif %}</li>{% endfor %}
+      {% if not logs %}<li class="muted">Nothing logged yet today. Just tell me what you did.</li>{% endif %}
+    </ul>
+    {% if brief.conflicts %}<h3>Schedule conflicts</h3><ul>{% for c in brief.conflicts %}<li class="bad small">&#9888; {{ c }}</li>{% endfor %}</ul>{% endif %}
+  </div>
 </div>
+<div id="tip" role="tooltip"></div>
+{% endblock %}
+{% block script %}
+<script>
+(() => {
+  const tip = document.getElementById('tip');
+  const show = (el, x, y) => {
+    tip.replaceChildren();
+    const b = document.createElement('b'); b.textContent = el.dataset.tipValue;
+    const s = document.createElement('span'); s.textContent = el.dataset.tipLabel;
+    tip.append(b, s); tip.style.display = 'block';
+    const r = tip.getBoundingClientRect();
+    tip.style.left = Math.min(x + 12, innerWidth - r.width - 8) + 'px';
+    tip.style.top = Math.max(y - r.height - 12, 8) + 'px';
+  };
+  const hide = () => { tip.style.display = 'none'; };
+  document.querySelectorAll('[data-tip-value]').forEach(el => {
+    el.addEventListener('pointermove', e => show(el, e.clientX, e.clientY));
+    el.addEventListener('pointerleave', hide);
+    el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top); });
+    el.addEventListener('blur', hide);
+  });
+})();
+</script>
 {% endblock %}

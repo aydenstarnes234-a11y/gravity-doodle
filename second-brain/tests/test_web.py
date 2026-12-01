@@ -3,6 +3,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+from secondbrain import auth
 from secondbrain.ai.fixture_provider import FixtureProvider
 from secondbrain.db import DB
 from secondbrain.web import create_app
@@ -14,7 +15,10 @@ def make(responses):
     db = DB(":memory:")
     app = create_app(db=db, provider=FixtureProvider(responses), auto_seed=True)
     app.config["TESTING"] = True
-    return app.test_client(), db
+    auth.set_password(db, "correct horse")
+    c = app.test_client()
+    c.post("/login", data={"password": "correct horse"})
+    return c, db
 
 
 def brief_fixture():
@@ -28,6 +32,8 @@ def test_pages_render_with_seed():
         assert r.status_code == 200, path
     assert b"Save $10." in c.get("/").data
     assert b"Downtown Fitness" in c.get("/profile").data
+    page = c.get("/").data
+    assert b"This week" in page and b"Spending this week" in page and b"Workouts this week" in page
 
 
 def test_tell_edit_delete_flow():

@@ -6,21 +6,24 @@ from datetime import date, timedelta
 from flask import Flask, Response, flash, jsonify, redirect, render_template, request, url_for
 
 from .ai import AIProvider, get_provider
+from . import auth
 from .brief import build_brief
+from .dashboard import daily_spending, kpis, week_schedule
 from .db import DB
 from .extract import process_message
+from .profile import Profile
 from .models import CATEGORIES, ValidationError, coerce_form_value, normalize_fact, summarize_fact
 from .seed import seed
 
 
 def create_app(db: DB | None = None, provider: AIProvider | None = None, auto_seed: bool = True) -> Flask:
     app = Flask(__name__)
-    app.secret_key = "local-only"  # flash messages only; app is single-user on localhost
     db = db or DB()
     provider = provider or get_provider()
     if auto_seed and db.is_empty():
         seed(db)
     app.config.update(DB=db, PROVIDER=provider)
+    auth.init_app(app)
 
     @app.template_filter("money")
     def money(v):
@@ -40,7 +43,13 @@ def create_app(db: DB | None = None, provider: AIProvider | None = None, auto_se
     def index():
         d = _day()
         brief = build_brief(db, provider, d)
-        return render_template("index.html", brief=brief, last=db.last_message(), provider=provider.name,
+        p = Profile.from_facts(db.facts())
+        dash = {
+            "kpi": kpis(brief["money"], brief["plan"]["week"]),
+            "week": week_schedule(p, d),
+            "spend": daily_spending(p, d, brief["money"]["weekly_allowance"]),
+        }
+        return render_template("index.html", brief=brief, dash=dash, last=db.last_message(), provider=provider.name,
                                day=d, prev=d - timedelta(days=1), next=d + timedelta(days=1), today=date.today())
 
     @app.post("/tell")

@@ -9,6 +9,14 @@
     <form method="post" action="{{ url_for('wipe') }}" onsubmit="return confirm('Delete ALL facts and messages?')"><button class="danger">Delete everything</button></form>
     <form method="post" action="{{ url_for('wipe') }}" onsubmit="return confirm('Replace everything with the example profile?')"><input type="hidden" name="reseed" value="1"><button class="ghost">Reset to example profile</button></form>
   </div>
+  <details style="margin-top:12px"><summary>Change password</summary>
+    <form method="post" action="{{ url_for('auth.change_password') }}" class="row" style="margin-top:8px;align-items:end">
+      <div style="flex:1;min-width:150px"><label class="small muted" for="cur">Current password</label><input type="password" id="cur" name="current" required autocomplete="current-password"></div>
+      <div style="flex:1;min-width:150px"><label class="small muted" for="np">New password</label><input type="password" id="np" name="password" required autocomplete="new-password"></div>
+      <div style="flex:1;min-width:150px"><label class="small muted" for="cp">Confirm new password</label><input type="password" id="cp" name="confirm" required autocomplete="new-password"></div>
+      <button>Change</button>
+    </form>
+  </details>
 </div>
 {% for cat, desc in categories.items() %}
 <div class="card">
