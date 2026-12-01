@@ -126,7 +126,8 @@ def init_app(app):
     env_password = os.environ.get("SECOND_BRAIN_PASSWORD")
     if env_password:
         if len(env_password) < MIN_LENGTH:
-            raise RuntimeError(f"SECOND_BRAIN_PASSWORD must be at least {MIN_LENGTH} characters")
+            # The owner's choice; the lockout after repeated wrong attempts still applies.
+            app.logger.warning("SECOND_BRAIN_PASSWORD is shorter than %d characters and easy to guess.", MIN_LENGTH)
         stored = db.get_setting("password_hash")
         if not stored or not check_password_hash(stored, env_password):
             set_password(db, env_password)

@@ -129,3 +129,12 @@ def test_secret_key_and_secure_cookie_from_environment(monkeypatch):
     monkeypatch.setenv("SECOND_BRAIN_SECURE_COOKIES", "1")
     app = create_app(db=DB(":memory:"), provider=FixtureProvider({}))
     assert app.secret_key == "k" * 64 and app.config["SESSION_COOKIE_SECURE"] is True
+
+
+def test_short_hosted_password_is_allowed_and_still_locks_out(monkeypatch):
+    monkeypatch.setenv("SECOND_BRAIN_PASSWORD", "ayden")
+    c = create_app(db=DB(":memory:"), provider=FixtureProvider({"brief": BRIEF})).test_client()
+    for _ in range(auth.MAX_FAILS):
+        r = c.post("/api/login", json={"password": "guess"})
+    assert "locked" in r.json["error"]
+    assert c.post("/api/login", json={"password": "ayden"}).status_code == 401   # locked even for the right one

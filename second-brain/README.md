@@ -53,7 +53,7 @@ Docker web service from `second-brain/` with these environment variables:
 
 | Variable | Why |
 |---|---|
-| `SECOND_BRAIN_PASSWORD` | The sign-in password (8+ characters). Re-applied on every start, so a wiped database can't be taken over. Change it here, not in the app. |
+| `SECOND_BRAIN_PASSWORD` | The sign-in password (any length; 8+ characters recommended). Re-applied on every start, so a wiped database can't be taken over. Change it here, not in the app. |
 | `SECOND_BRAIN_SECRET_KEY` | Any long random string; keeps you signed in across restarts. |
 | `ANTHROPIC_API_KEY` | Optional: turns on the AI parts. |
 
