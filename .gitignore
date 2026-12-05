@@ -1,2 +1,3 @@
 btc15m/*.sqlite
 __pycache__/
+*.db
