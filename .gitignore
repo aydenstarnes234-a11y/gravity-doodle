@@ -1,0 +1,7 @@
+# Raw footage, voiceovers and renders: too big for git
+clips/
+vo/
+out/
+content/scripts/*.srt
+__pycache__/
+.DS_Store
